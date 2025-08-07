@@ -11,6 +11,7 @@ module.exports = {
         'accent-red': '#DC2626', // text-red-600
         'dark-gray': '#374151', // dark gray
         'maroon': '#7F1D1D', // deep maroon
+        'dark-bg': '#1a202c', // Define custom color
       },
     },
   },
