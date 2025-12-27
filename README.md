@@ -93,6 +93,8 @@ const adminPassword = 'your-admin-password';
 const viewerPassword = 'your-viewer-password';
 ```
 
+**⚠️ SECURITY WARNING**: The hash-passwords.ts file may contain default passwords. These MUST be changed before deploying to production. Never use default or simple passwords for your application.
+
 Generate the hashes:
 
 ```bash
@@ -314,8 +316,20 @@ We welcome contributions! Here's how you can help:
 
 ### Running Linter
 
+The project uses ESLint with Next.js configuration for code quality:
+
 ```bash
 npm run lint
+```
+
+**Common linting issues:**
+- Unused variables: Remove or prefix with underscore (e.g., `_unused`)
+- Missing dependencies in useEffect: Add to dependency array
+- Missing alt text on images: Add descriptive alt attributes
+
+To automatically fix some issues:
+```bash
+npm run lint -- --fix
 ```
 
 ## 💡 Future Features & Ideas
