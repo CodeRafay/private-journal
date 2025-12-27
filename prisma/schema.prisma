@@ -14,6 +14,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  entries   Entry[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Entry {
   id         String     @id @default(uuid())
   title      String
@@ -21,6 +29,9 @@ model Entry {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
   visibility Visibility @default(PRIVATE)
+  completed  Boolean    @default(false)
+  categoryId String?
+  category   Category?  @relation(fields: [categoryId], references: [id])
 }
 
 enum Visibility {
