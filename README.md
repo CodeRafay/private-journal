@@ -9,8 +9,9 @@ A modern, secure personal journal application built with Next.js, TypeScript, Pr
 - **👁️ Privacy Controls**: Mark entries as private or shared
 - **🔍 Search Functionality**: Quickly find entries with built-in search
 - **🎨 Modern UI**: Clean, responsive interface built with Tailwind CSS
-- **🔐 Secure**: Password hashing with bcryptjs, cookie-based session management
-- **📱 Responsive**: Works seamlessly on desktop and mobile devices
+- **🗂️ Categories**: Organize entries into categories
+- **🔢 PIN Keypad Login**: Numeric keypad login screen
+- **🔐 Secure**: bcrypt-hashed PINs, HMAC-signed session cookie, login lockout after repeated failed attempts
 
 ## 🚀 Tech Stack
 
@@ -19,16 +20,16 @@ A modern, secure personal journal application built with Next.js, TypeScript, Pr
 - **Database**: [PostgreSQL](https://www.postgresql.org/)
 - **ORM**: [Prisma](https://www.prisma.io/)
 - **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
-- **Authentication**: Cookie-based sessions with bcryptjs
+- **Authentication**: bcrypt-hashed PINs + HMAC-signed session cookie (Web Crypto)
 - **Runtime**: [Node.js](https://nodejs.org/)
 
 ## 📋 Prerequisites
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js** (v18 or higher) - [Download](https://nodejs.org/)
-- **npm** or **yarn** or **pnpm** (package manager)
-- **PostgreSQL** (v12 or higher) - [Download](https://www.postgresql.org/download/)
+- **Node.js** (v22.18 or higher; needed to run the `.mts` hash script and tests directly) - [Download](https://nodejs.org/)
+- **npm**
+- **PostgreSQL** — local (v12+) or a free [Neon](https://neon.tech/) database
 - **Git** - [Download](https://git-scm.com/)
 
 ## 🛠️ Local Setup
@@ -82,41 +83,44 @@ DATABASE_URL="postgresql://postgres:yourpassword@localhost:5432/journal_db"
 # Authentication Configuration (will be generated in next step)
 ADMIN_PASSWORD_HASH="your_admin_password_hash"
 VIEWER_PASSWORD_HASH="your_viewer_password_hash"
+
+# Signs the session cookie
+SESSION_SECRET="your_random_secret"
 ```
 
-### 5. Generate Password Hashes
-
-Edit `hash-passwords.ts` with your desired passwords:
-
-```typescript
-const adminPassword = 'your-admin-password';
-const viewerPassword = 'your-viewer-password';
-```
-
-**⚠️ SECURITY WARNING**: The hash-passwords.ts file may contain default passwords. These MUST be changed before deploying to production. Never use default or simple passwords for your application.
-
-Generate the hashes:
+Generate `SESSION_SECRET`:
 
 ```bash
-npx ts-node hash-passwords.ts
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Copy the generated hashes and paste them into your `.env` file:
+Changing `SESSION_SECRET` logs everyone out.
+
+### 5. Generate PIN Hashes
+
+Pass your admin PIN and viewer PIN (they must differ):
+
+```bash
+node hash-passwords.mts <adminPin> <viewerPin>
+```
+
+Copy the **escaped** lines into your `.env`:
 
 ```env
-ADMIN_PASSWORD_HASH="$2a$10$..."
-VIEWER_PASSWORD_HASH="$2a$10$..."
+ADMIN_PASSWORD_HASH="\$2b\$10\$..."
+VIEWER_PASSWORD_HASH="\$2b\$10\$..."
 ```
 
-**⚠️ Security Note**: Never commit your `.env` file or actual passwords to version control!
+Every `$` must be escaped as `\$`. Otherwise Next.js treats `$2b`, `$10`, … as variable references and the hash breaks, so login fails even with the correct PIN. The script also prints raw (unescaped) lines; those are for the Vercel dashboard.
+
+**⚠️ Security Note**: Never commit your `.env` file or actual PINs to version control. Use PINs of at least 6 digits; after 5 wrong attempts an IP is locked out for 15 minutes.
 
 ### 6. Initialize Database
 
-Run Prisma migrations to set up the database schema:
+`npm install` already generates the Prisma client. Apply the migrations:
 
 ```bash
-npx prisma generate
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 ```
 
 ### 7. Start Development Server
@@ -149,7 +153,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Login
 
 1. Navigate to `/login`
-2. Enter your password (admin or viewer)
+2. Enter your PIN (admin or viewer) on the keypad
 3. You'll be redirected to your respective dashboard
 
 ## 📁 Project Structure
@@ -167,74 +171,60 @@ my-journal/
 │   │   ├── api/              # API routes
 │   │   │   ├── login/        # Authentication endpoint
 │   │   │   ├── logout/       # Logout endpoint
-│   │   │   └── entries/      # Journal entries CRUD
+│   │   │   ├── entries/      # Journal entries CRUD
+│   │   │   └── categories/   # Categories CRUD
+│   │   ├── globals.css       # Tailwind v4 theme tokens (@theme)
 │   │   ├── layout.tsx        # Root layout
 │   │   └── page.tsx          # Home page
 │   ├── components/           # React components
+│   │   ├── CategorySidebar.tsx # Category list and management
 │   │   ├── EntryCard.tsx    # Entry display component
 │   │   ├── EntryForm.tsx    # Entry creation/edit form
+│   │   ├── Keypad.tsx       # PIN keypad
 │   │   └── SearchBar.tsx    # Search functionality
 │   ├── lib/
-│   │   ├── auth.ts          # Client-side auth functions
-│   │   ├── auth-server.ts   # Server-side auth functions
+│   │   ├── auth.ts          # Client-side login/logout calls
+│   │   ├── session.ts       # Signed session cookie (sign/verify)
 │   │   └── prisma.ts        # Prisma client setup
 │   └── middleware.ts        # Route protection middleware
-├── hash-passwords.ts        # Password hashing utility
+├── hash-passwords.mts       # PIN hashing utility
 ├── .env.example            # Environment variables template
 ├── next.config.ts          # Next.js configuration
-├── tailwind.config.js      # Tailwind CSS configuration
 ├── tsconfig.json           # TypeScript configuration
 └── package.json            # Project dependencies
 ```
 
 ## 🚀 Deployment
 
-### Deploy on Vercel (Recommended)
+### Deploy on Vercel + Neon (free)
 
-[Vercel](https://vercel.com) is the easiest way to deploy Next.js applications.
+The app runs on [Vercel](https://vercel.com)'s free Hobby plan (non-commercial use) with a free [Neon](https://neon.tech/) Postgres database. Check both providers' current free-tier limits when you sign up.
 
-#### Prerequisites
-- A Vercel account ([Sign up](https://vercel.com/signup))
-- A PostgreSQL database (use [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres) or [Supabase](https://supabase.com/))
-
-#### Steps
-
-1. **Push your code to GitHub**
+#### 1. Create the database
+- Create a Neon project and copy its **pooled** connection string.
+- Apply the migrations from your machine:
 
 ```bash
-git add .
-git commit -m "Ready for deployment"
-git push origin main
+DATABASE_URL="<neon pooled url>" npx prisma migrate deploy
 ```
 
-2. **Import Project to Vercel**
-   - Go to [Vercel Dashboard](https://vercel.com/dashboard)
-   - Click "Add New" → "Project"
-   - Import your GitHub repository
+Run this again whenever a new migration is added, before deploying that code.
 
-3. **Configure Environment Variables**
-
-In Vercel's project settings, add:
+#### 2. Import the project into Vercel
+- In the [Vercel Dashboard](https://vercel.com/dashboard), click "Add New" → "Project" and import the GitHub repository.
+- Add these environment variables:
 
 ```
-DATABASE_URL=postgresql://user:password@host:5432/database
-ADMIN_PASSWORD_HASH=your_generated_hash
-VIEWER_PASSWORD_HASH=your_generated_hash
+DATABASE_URL=<neon pooled url>
+ADMIN_PASSWORD_HASH=<from hash-passwords.mts>
+VIEWER_PASSWORD_HASH=<from hash-passwords.mts>
+SESSION_SECRET=<random 64-char hex>
 ```
 
-4. **Deploy**
-   - Click "Deploy"
-   - Vercel will automatically build and deploy your application
+Use the **raw** hash lines here (no quotes, no `\` escapes).
 
-5. **Run Database Migrations**
-
-After deployment, run migrations using Vercel CLI:
-
-```bash
-npm i -g vercel
-vercel env pull .env.local
-npx prisma migrate deploy
-```
+#### 3. Deploy
+Click "Deploy". The build runs `npm install`, whose `postinstall` step generates the Prisma client, and then `next build`.
 
 ### Alternative Deployment Options
 
@@ -256,12 +246,10 @@ npx prisma migrate deploy
 
 ```dockerfile
 # Create Dockerfile
-FROM node:18-alpine
+FROM node:22-alpine
 WORKDIR /app
-COPY package*.json ./
-RUN npm install
 COPY . .
-RUN npx prisma generate
+RUN npm install
 RUN npm run build
 EXPOSE 3000
 CMD ["npm", "start"]
@@ -339,13 +327,15 @@ Here are some ideas for extending the application:
 ### Core Features
 - [ ] **Rich Text Editor**: Add markdown or WYSIWYG editor for entries
 - [ ] **File Attachments**: Upload and attach images, PDFs, etc.
-- [ ] **Tags/Categories**: Organize entries with tags
+- [x] **Categories**: Organize entries into categories
+- [ ] **Tags**: Organize entries with tags
 - [ ] **Export Functionality**: Export entries to PDF/Markdown
 - [ ] **Entry Templates**: Create reusable entry templates
 - [ ] **Reminders**: Set reminders for journaling
 
 ### User Experience
-- [ ] **Dark Mode**: Toggle between light and dark themes
+- [x] **Dark Theme**: Dark UI by default
+- [ ] **Theme Toggle**: Switch between light and dark themes
 - [ ] **Mobile App**: Build native mobile apps with React Native
 - [ ] **Offline Support**: PWA with offline capabilities
 - [ ] **Multi-language Support**: Internationalization (i18n)
@@ -403,8 +393,9 @@ npx prisma generate
 **Problem**: Login fails even with correct password
 
 **Solution**:
-- Regenerate password hashes using `hash-passwords.ts`
-- Ensure hashes are correctly copied to `.env`
+- Regenerate the hashes with `node hash-passwords.mts <adminPin> <viewerPin>`
+- If you got "Too many attempts", wait 15 minutes, or delete your IP's row from the `LoginAttempt` table
+- Ensure hashes in `.env` have every `$` escaped as `\$`
 - Restart the development server
 
 #### Port Already in Use
