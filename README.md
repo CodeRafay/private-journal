@@ -15,7 +15,7 @@ A modern, secure personal journal application built with Next.js, TypeScript, Pr
 
 ## 🚀 Tech Stack
 
-- **Framework**: [Next.js 15](https://nextjs.org/) with App Router
+- **Framework**: [Next.js 16](https://nextjs.org/) with App Router
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
 - **Database**: [PostgreSQL](https://www.postgresql.org/)
 - **ORM**: [Prisma](https://www.prisma.io/)
@@ -186,7 +186,7 @@ my-journal/
 │   │   ├── auth.ts          # Client-side login/logout calls
 │   │   ├── session.ts       # Signed session cookie (sign/verify)
 │   │   └── prisma.ts        # Prisma client setup
-│   └── middleware.ts        # Route protection middleware
+│   └── proxy.ts             # Route protection (Next.js proxy)
 ├── hash-passwords.mts       # PIN hashing utility
 ├── .env.example            # Environment variables template
 ├── next.config.ts          # Next.js configuration
