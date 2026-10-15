@@ -43,46 +43,33 @@ export default function AdminDashboard() {
   const [editingEntry, setEditingEntry] = useState<EntryFormData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchEntries = useCallback(async () => {
-    try {
-      const params = new URLSearchParams();
-      if (searchQuery) params.set('search', searchQuery);
-      if (selectedCategoryId) params.set('category', selectedCategoryId);
+  // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
+  const fetchEntries = useCallback(() => {
+    const params = new URLSearchParams();
+    if (searchQuery) params.set('search', searchQuery);
+    if (selectedCategoryId) params.set('category', selectedCategoryId);
 
-      const response = await fetch(`/api/entries?${params.toString()}`);
-      if (response.ok) {
-        const data = await response.json();
-        setEntries(data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch entries:', error);
-    }
+    return fetch(`/api/entries?${params.toString()}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => data && setEntries(data))
+      .catch((error) => console.error('Failed to fetch entries:', error));
   }, [searchQuery, selectedCategoryId]);
 
-  const fetchCategories = async () => {
-    try {
-      const response = await fetch('/api/categories');
-      if (response.ok) {
-        const data = await response.json();
-        setCategories(data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch categories:', error);
-    }
-  };
+  const fetchCategories = useCallback(() => {
+    return fetch('/api/categories')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => data && setCategories(data))
+      .catch((error) => console.error('Failed to fetch categories:', error));
+  }, []);
 
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      await Promise.all([fetchEntries(), fetchCategories()]);
-      setLoading(false);
-    };
-    loadData();
+    fetchCategories();
+  }, [fetchCategories]);
+
+  // Refetches whenever search or category changes (fetchEntries' deps).
+  useEffect(() => {
+    fetchEntries().finally(() => setLoading(false));
   }, [fetchEntries]);
-
-  useEffect(() => {
-    fetchEntries();
-  }, [searchQuery, selectedCategoryId, fetchEntries]);
 
   const handleLogout = async () => {
     try {

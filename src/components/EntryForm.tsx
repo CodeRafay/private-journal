@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 interface Category {
   id: string;
@@ -28,25 +28,12 @@ export default function EntryForm({
   onSubmit,
   onCancel,
 }: EntryFormProps) {
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [visibility, setVisibility] = useState<'PRIVATE' | 'SHARED'>('PRIVATE');
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  // Initial values only: the parent unmounts this form on close, so each open starts fresh.
+  const [title, setTitle] = useState(initialData?.title ?? '');
+  const [content, setContent] = useState(initialData?.content ?? '');
+  const [visibility, setVisibility] = useState<'PRIVATE' | 'SHARED'>(initialData?.visibility ?? 'PRIVATE');
+  const [categoryId, setCategoryId] = useState<string | null>(initialData?.categoryId ?? null);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (initialData) {
-      setTitle(initialData.title);
-      setContent(initialData.content);
-      setVisibility(initialData.visibility);
-      setCategoryId(initialData.categoryId);
-    } else {
-      setTitle('');
-      setContent('');
-      setVisibility('PRIVATE');
-      setCategoryId(null);
-    }
-  }, [initialData]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
