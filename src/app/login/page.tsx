@@ -40,8 +40,10 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-dark-bg p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Journal</h1>
-          <p className="text-gray-400 text-sm">Enter your password to continue</p>
+          <h1 className="text-3xl font-bold text-white">Raazdaan</h1>
+          <p lang="ur" dir="rtl" className="text-accent-red-light text-lg mb-1">راز دان</p>
+          <p className="text-gray-500 text-xs uppercase tracking-widest mb-4">Keeper of secrets</p>
+          <p className="text-gray-400 text-sm">Enter your PIN to continue</p>
         </div>
 
         {error && (
