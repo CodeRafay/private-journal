@@ -38,3 +38,9 @@ enum Visibility {
   PRIVATE
   SHARED
 }
+
+model LoginAttempt {
+  ip          String    @id
+  failures    Int       @default(0)
+  lockedUntil DateTime?
+}
