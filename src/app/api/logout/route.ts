@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { serialize } from 'cookie';
+import { SESSION_COOKIE } from '@/lib/session';
 
 export async function POST() {
      try {
-       const cookie = serialize('session_role', '', {
+       const cookie = serialize(SESSION_COOKIE, '', {
          httpOnly: true,
          secure: process.env.NODE_ENV === 'production',
          sameSite: 'strict',

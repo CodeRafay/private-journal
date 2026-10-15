@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { getRole } from '@/lib/session';
 import { Prisma, Visibility } from '@/generated/prisma';
 
 export async function GET(request: Request) {
@@ -7,7 +8,10 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || '';
     const categoryId = searchParams.get('category') || '';
-    const role = request.headers.get('cookie')?.match(/session_role=([^;]+)/)?.[1];
+    const role = await getRole(request);
+    if (!role) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
     const whereClause: Prisma.EntryWhereInput = {
       AND: [
@@ -20,7 +24,7 @@ export async function GET(request: Request) {
             }
           : {},
         categoryId ? { categoryId } : {},
-        role === 'viewer' ? { visibility: Visibility.SHARED } : {},
+        role === 'admin' ? {} : { visibility: Visibility.SHARED },
       ],
     };
 
@@ -44,7 +48,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const role = request.headers.get('cookie')?.match(/session_role=([^;]+)/)?.[1];
+    const role = await getRole(request);
     if (role !== 'admin') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
