@@ -1,7 +1,7 @@
 import { parse } from 'cookie';
 
 // Signed session cookie: "<role>.<expiresAtMs>.<base64url HMAC-SHA256>".
-// Web Crypto only, so it runs in both edge middleware and Node route handlers.
+// Web Crypto only, so the same code runs in proxy.ts and route handlers.
 
 export type Role = 'admin' | 'viewer';
 
