@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { getRole } from '@/lib/session';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    if (!(await getRole(request))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const categories = await prisma.category.findMany({
       orderBy: { name: 'asc' },
       include: {
@@ -21,7 +26,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const role = request.headers.get('cookie')?.match(/session_role=([^;]+)/)?.[1];
+    const role = await getRole(request);
     if (role !== 'admin') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }

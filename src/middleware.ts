@@ -1,39 +1,36 @@
 import { NextResponse } from 'next/server';
-   import type { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { verifySession, SESSION_COOKIE } from '@/lib/session';
 
-   export function middleware(request: NextRequest) {
-     const sessionRole = request.cookies.get('session_role')?.value;
-     const { pathname } = request.nextUrl;
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
-     // Allow public routes (e.g., login page, API login)
-     if (pathname === '/login' || pathname.startsWith('/api/login') || pathname === '/api/logout') {
-       return NextResponse.next();
-     }
+  // Allow public routes (login page, login/logout API)
+  if (pathname === '/login' || pathname === '/api/login' || pathname === '/api/logout') {
+    return NextResponse.next();
+  }
 
-     // Redirect to login if no session
-     if (!sessionRole) {
-       const url = request.nextUrl.clone();
-       url.pathname = '/login';
-       return NextResponse.redirect(url);
-     }
+  const role = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
 
-     // Restrict admin-only routes
-     if (pathname.startsWith('/admin') && sessionRole !== 'admin') {
-       const url = request.nextUrl.clone();
-       url.pathname = '/unauthorized';
-       return NextResponse.redirect(url);
-     }
+  if (!role) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    return NextResponse.redirect(url);
+  }
 
-     // Allow viewer access to view-only routes
-     if (pathname.startsWith('/viewer') && !['admin', 'viewer'].includes(sessionRole)) {
-       const url = request.nextUrl.clone();
-       url.pathname = '/unauthorized';
-       return NextResponse.redirect(url);
-     }
+  // Restrict admin-only routes
+  if (pathname.startsWith('/admin') && role !== 'admin') {
+    const url = request.nextUrl.clone();
+    url.pathname = '/unauthorized';
+    return NextResponse.redirect(url);
+  }
 
-     return NextResponse.next();
-   }
+  return NextResponse.next();
+}
 
-   export const config = {
-     matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
-   };
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+};

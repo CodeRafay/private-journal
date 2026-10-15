@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { serialize } from 'cookie';
+import { signSession, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, type Role } from '@/lib/session';
 
 export async function POST(request: Request) {
   try {
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
     }
 
-    let role: string | null = null;
+    let role: Role | null = null;
 
     try {
       if (await bcrypt.compare(password, adminHash)) {
@@ -44,11 +45,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid password' }, { status: 401 });
     }
 
-    const cookie = serialize('session_role', role, {
+    const cookie = serialize(SESSION_COOKIE, await signSession(role), {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 60 * 60 * 24, // 1 day
+      maxAge: SESSION_MAX_AGE_SECONDS,
       path: '/',
     });
 

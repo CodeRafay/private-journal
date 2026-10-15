@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { getRole } from '@/lib/session';
 import { Visibility } from '@/generated/prisma';
 
 interface RouteParams {
@@ -8,7 +9,7 @@ interface RouteParams {
 
 export async function PUT(request: Request, { params }: RouteParams) {
   try {
-    const role = request.headers.get('cookie')?.match(/session_role=([^;]+)/)?.[1];
+    const role = await getRole(request);
     if (role !== 'admin') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
@@ -50,7 +51,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
 export async function DELETE(request: Request, { params }: RouteParams) {
   try {
-    const role = request.headers.get('cookie')?.match(/session_role=([^;]+)/)?.[1];
+    const role = await getRole(request);
     if (role !== 'admin') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
