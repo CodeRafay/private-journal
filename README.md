@@ -1,6 +1,8 @@
-# My Journal 📔
+# Raazdaan — Private Journal (`private-journal`) 📔
 
-A modern, secure personal journal application built with Next.js, TypeScript, Prisma, and PostgreSQL. Create and manage private journal entries with role-based access control, allowing you to share selected entries with trusted viewers.
+**Raazdaan is an open-source, self-hosted private journal app with PIN keypad login.** You write entries that stay private and choose which ones to share with a read-only viewer who has a separate PIN. It is built with Next.js, TypeScript, Prisma and PostgreSQL, and deploys for free on Vercel with a Neon Postgres database.
+
+> **About the name:** *Raazdaan* (راز دان) is Urdu for "keeper of secrets", which is what a journal is.
 
 ## ✨ Features
 
@@ -37,8 +39,8 @@ Before you begin, ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/CodeRafay/my-journal.git
-cd my-journal
+git clone https://github.com/CodeRafay/private-journal.git
+cd private-journal
 ```
 
 ### 2. Install Dependencies
@@ -159,7 +161,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## 📁 Project Structure
 
 ```
-my-journal/
+private-journal/
 ├── prisma/
 │   ├── schema.prisma          # Database schema
 │   └── migrations/            # Database migrations
@@ -258,8 +260,8 @@ CMD ["npm", "start"]
 Build and run:
 
 ```bash
-docker build -t my-journal .
-docker run -p 3000:3000 --env-file .env my-journal
+docker build -t private-journal .
+docker run -p 3000:3000 --env-file .env private-journal
 ```
 
 ## 🤝 Contributing
@@ -440,7 +442,7 @@ This project is open source and available under the [MIT License](LICENSE).
 
 If you have questions or need help:
 
-- Open an issue on [GitHub Issues](https://github.com/CodeRafay/my-journal/issues)
+- Open an issue on [GitHub Issues](https://github.com/CodeRafay/private-journal/issues)
 - Check existing issues for solutions
 - Review the troubleshooting section above
 
