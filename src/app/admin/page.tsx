@@ -273,6 +273,14 @@ export default function AdminDashboard() {
             <h1 className="text-lg sm:text-xl font-bold text-white">Admin Dashboard</h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
+            <a
+              href="/api/export"
+              download
+              title="Download all entries as Markdown"
+              className="px-3 sm:px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+            >
+              Export
+            </a>
             <button
               onClick={() => {
                 setEditingEntry(null);
