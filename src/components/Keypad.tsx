@@ -70,9 +70,10 @@ export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: Key
           type="button"
           onClick={() => setShowPin((v) => !v)}
           aria-pressed={showPin}
-          className="text-xs text-gray-400 hover:text-gray-200 px-2 py-1"
+          className="group flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-200 px-2 py-1 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-red"
         >
-          {showPin ? '🙈 Hide PIN' : '👁 Show PIN'}
+          <PinEye open={showPin} />
+          {showPin ? 'Hide PIN' : 'Show PIN'}
         </button>
       </div>
 
@@ -114,5 +115,28 @@ export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: Key
         })}
       </div>
     </div>
+  );
+}
+
+// Hand-drawn eye: lid shut (lashes) while the PIN is hidden, opens with a red iris when shown,
+// and blinks now and then while open. Animations are skipped for prefers-reduced-motion.
+function PinEye({ open }: { open: boolean }) {
+  const lid = 'transition-all duration-300 ease-out motion-reduce:transition-none [transform-box:fill-box] origin-center';
+  return (
+    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+      {/* open eye: outline + iris, squashed flat when closed */}
+      <g className={`${lid} ${open ? 'scale-y-100 opacity-100' : 'scale-y-[0.08] opacity-0'}`}>
+        <g className={`[transform-box:fill-box] origin-center ${open ? 'motion-safe:animate-blink' : ''}`}>
+          <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3.2" className="fill-accent-red stroke-accent-red-light" />
+          <circle cx="13.2" cy="10.8" r="0.9" className="fill-white stroke-none" />
+        </g>
+      </g>
+      {/* closed eye: a lid with lashes */}
+      <g className={`${lid} ${open ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0'}`}>
+        <path d="M2.5 11c2.6 3.4 5.8 5 9.5 5s6.9-1.6 9.5-5" />
+        <path d="M6 14.6 4.8 16.6M10 15.9l-.4 2.3M14 15.9l.4 2.3M18 14.6l1.2 2" />
+      </g>
+    </svg>
   );
 }

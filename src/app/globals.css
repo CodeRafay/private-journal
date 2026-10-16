@@ -7,6 +7,13 @@
   --color-accent-red: #B22222;
   --color-accent-red-light: #DC2626;
   --color-dark-gray: #374151;
+
+  /* PIN eye: a quick blink every few seconds while open */
+  --animate-blink: blink 4.5s ease-in-out infinite;
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+  }
 }
 
 body {
