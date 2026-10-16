@@ -11,8 +11,12 @@
 - **👁️ Privacy Controls**: Mark entries as private or shared
 - **🔍 Search Functionality**: Quickly find entries with built-in search
 - **🎨 Modern UI**: Clean, responsive interface built with Tailwind CSS
-- **🗂️ Categories**: Organize entries into categories
-- **🔢 PIN Keypad Login**: Numeric keypad login screen
+- **🗂️ Categories**: Organize entries into categories, each with its own icon, title style (custom title, auto-numbered "Entry #N", or both), date display, and optional edit/delete locks for append-only diaries
+- **📖 Reading View**: Open any entry full-screen and step through newer/older entries with the arrow keys
+- **🗓️ Backdating**: Set an entry's date when writing about an earlier day
+- **📤 Markdown Export**: Download the whole journal as a single Markdown file (also a simple backup)
+- **📱 Mobile Friendly**: Category drawer, wrapping cards and paginated lists ("Load more") on small screens
+- **🔢 PIN Keypad Login**: Numeric keypad that also accepts typing, with a show/hide PIN toggle and a Lock button
 - **🔐 Secure**: bcrypt-hashed PINs, HMAC-signed session cookie, login lockout after repeated failed attempts
 
 ## 🚀 Tech Stack
@@ -324,7 +328,8 @@ Here are some ideas for extending the application:
 - [ ] **File Attachments**: Upload and attach images, PDFs, etc.
 - [x] **Categories**: Organize entries into categories
 - [ ] **Tags**: Organize entries with tags
-- [ ] **Export Functionality**: Export entries to PDF/Markdown
+- [x] **Export Functionality**: Export entries to Markdown
+- [ ] **PDF Export**: Export entries to PDF
 - [ ] **Entry Templates**: Create reusable entry templates
 - [ ] **Reminders**: Set reminders for journaling
 
