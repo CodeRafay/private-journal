@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCategoryInput } from './validate.ts';
+import { parseCategoryInput, parseEntryInput } from './validate.ts';
 
 test('category: name is required and trimmed', () => {
   assert.equal(parseCategoryInput({}).error, 'Category name is required');
@@ -21,4 +21,30 @@ test('category: bad settings are rejected', () => {
   assert.equal(parseCategoryInput({ name: 'x', showDate: 'yes' }).error, 'showDate must be true or false');
   assert.equal(parseCategoryInput({ name: 'x', icon: 5 }).error, 'Invalid icon');
   assert.equal(parseCategoryInput({ name: 'x', icon: 'x'.repeat(17) }).error, 'Icon is too long');
+});
+
+test('entry: create requires content; title is trimmed; empty categoryId -> null', () => {
+  assert.equal(parseEntryInput({ title: 'a' }, { partial: false }).error, 'Content is required');
+  assert.equal(parseEntryInput({ content: '   ' }, { partial: false }).error, 'Content is required');
+  assert.deepEqual(parseEntryInput({ title: ' a ', content: 'c', categoryId: '' }, { partial: false }).data, {
+    title: 'a',
+    content: 'c',
+    categoryId: null,
+  });
+});
+
+test('entry: partial update returns only present keys', () => {
+  assert.deepEqual(parseEntryInput({ completed: true }, { partial: true }).data, { completed: true });
+  assert.deepEqual(parseEntryInput({ visibility: 'SHARED' }, { partial: true }).data, { visibility: 'SHARED' });
+  assert.deepEqual(parseEntryInput({}, { partial: true }).data, {});
+});
+
+test('entry: bad fields are rejected', () => {
+  const p = { partial: true };
+  assert.equal(parseEntryInput({ visibility: 'PUBLIC' }, p).error, 'Invalid visibility value');
+  assert.equal(parseEntryInput({ completed: 'yes' }, p).error, 'completed must be true or false');
+  assert.equal(parseEntryInput({ categoryId: 3 }, p).error, 'Invalid category');
+  assert.equal(parseEntryInput({ title: 3 }, p).error, 'Invalid title');
+  assert.equal(parseEntryInput({ content: '' }, p).error, 'Content is required');
+  assert.equal(parseEntryInput('x', p).error, 'Invalid JSON payload');
 });

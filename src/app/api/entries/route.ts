@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getRole } from '@/lib/session';
+import { parseEntryInput } from '@/lib/validate';
+import { entryCategorySelect, nextEntryNumber } from '@/lib/entries';
 import { Prisma, Visibility } from '@/generated/prisma';
 
 const PAGE_SIZE = 20;
@@ -35,11 +37,7 @@ export async function GET(request: Request) {
     const [rows, total] = await Promise.all([
       prisma.entry.findMany({
         where: whereClause,
-        include: {
-          category: {
-            select: { id: true, name: true },
-          },
-        },
+        include: { category: { select: entryCategorySelect } },
         take: PAGE_SIZE + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         // id breaks ties so the cursor order is stable
@@ -65,29 +63,29 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    const { title, content, visibility, categoryId } = await request.json();
-
-    if (!title || !content) {
-      return NextResponse.json({ error: 'Title and content are required' }, { status: 400 });
+    const parsed = parseEntryInput(await request.json().catch(() => null), { partial: false });
+    if (!parsed.data) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
+    const { title = '', content, visibility = 'PRIVATE', categoryId = null } = parsed.data;
 
-    const entryVisibility = visibility || 'PRIVATE';
-    if (!['PRIVATE', 'SHARED'].includes(entryVisibility)) {
-      return NextResponse.json({ error: 'Invalid visibility value' }, { status: 400 });
+    const category = categoryId ? await prisma.category.findUnique({ where: { id: categoryId } }) : null;
+    if (categoryId && !category) {
+      return NextResponse.json({ error: 'Category not found' }, { status: 400 });
+    }
+    if (!title && category?.titleStyle !== 'AUTO_NUMBER') {
+      return NextResponse.json({ error: 'Title is required' }, { status: 400 });
     }
 
     const entry = await prisma.entry.create({
       data: {
         title,
-        content,
-        visibility: entryVisibility as Visibility,
-        categoryId: categoryId || null,
+        content: content!, // required when partial is false
+        visibility,
+        categoryId,
+        number: category && category.titleStyle !== 'CUSTOM_TITLE' ? await nextEntryNumber(category.id) : null,
       },
-      include: {
-        category: {
-          select: { id: true, name: true },
-        },
-      },
+      include: { category: { select: entryCategorySelect } },
     });
 
     return NextResponse.json(entry, { status: 201 });

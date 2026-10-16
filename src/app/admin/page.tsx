@@ -151,81 +151,27 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleToggleVisibility = async (id: string, visibility: 'PRIVATE' | 'SHARED') => {
-    const entry = entries.find((e) => e.id === id);
-    if (!entry) return;
-
+  // Partial update: the API changes only the fields sent.
+  const patchEntry = async (id: string, patch: Record<string, unknown>, refreshCategories = false) => {
     try {
       const response = await fetch(`/api/entries/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: entry.title,
-          content: entry.content,
-          visibility,
-          categoryId: entry.category?.id || null,
-          completed: entry.completed,
-        }),
+        body: JSON.stringify(patch),
       });
 
       if (response.ok) {
         fetchEntries();
+        if (refreshCategories) fetchCategories();
       }
     } catch (error) {
-      console.error('Failed to toggle visibility:', error);
+      console.error('Failed to update entry:', error);
     }
   };
 
-  const handleToggleCompleted = async (id: string, completed: boolean) => {
-    const entry = entries.find((e) => e.id === id);
-    if (!entry) return;
-
-    try {
-      const response = await fetch(`/api/entries/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: entry.title,
-          content: entry.content,
-          visibility: entry.visibility,
-          categoryId: entry.category?.id || null,
-          completed,
-        }),
-      });
-
-      if (response.ok) {
-        fetchEntries();
-      }
-    } catch (error) {
-      console.error('Failed to toggle completed:', error);
-    }
-  };
-
-  const handleCategoryChange = async (id: string, categoryId: string | null) => {
-    const entry = entries.find((e) => e.id === id);
-    if (!entry) return;
-
-    try {
-      const response = await fetch(`/api/entries/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: entry.title,
-          content: entry.content,
-          visibility: entry.visibility,
-          categoryId,
-          completed: entry.completed,
-        }),
-      });
-
-      if (response.ok) {
-        fetchEntries();
-        fetchCategories();
-      }
-    } catch (error) {
-      console.error('Failed to change category:', error);
-    }
-  };
+  const handleToggleVisibility = (id: string, visibility: 'PRIVATE' | 'SHARED') => patchEntry(id, { visibility });
+  const handleToggleCompleted = (id: string, completed: boolean) => patchEntry(id, { completed });
+  const handleCategoryChange = (id: string, categoryId: string | null) => patchEntry(id, { categoryId }, true);
 
   const handleCreateCategory = async (name: string) => {
     try {

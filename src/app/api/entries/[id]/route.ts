@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getRole } from '@/lib/session';
-import { Visibility } from '@/generated/prisma';
+import { parseEntryInput } from '@/lib/validate';
+import { entryCategorySelect, nextEntryNumber } from '@/lib/entries';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
+// Partial update: only fields present in the body change. Toggling completed/visibility is always
+// allowed; changing title, content or category is blocked when the entry's category is locked.
 export async function PUT(request: Request, { params }: RouteParams) {
   try {
     const role = await getRole(request);
@@ -15,31 +18,43 @@ export async function PUT(request: Request, { params }: RouteParams) {
     }
 
     const { id } = await params;
-    const { title, content, visibility, categoryId, completed } = await request.json();
+    const parsed = parseEntryInput(await request.json().catch(() => null), { partial: true });
+    if (!parsed.data) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
+    }
+    const data = parsed.data;
 
-    if (!title || !content) {
-      return NextResponse.json({ error: 'Title and content are required' }, { status: 400 });
+    const existing = await prisma.entry.findUnique({ where: { id }, include: { category: true } });
+    if (!existing) {
+      return NextResponse.json({ error: 'Entry not found' }, { status: 404 });
     }
 
-    const entryVisibility = visibility || 'PRIVATE';
-    if (!['PRIVATE', 'SHARED'].includes(entryVisibility)) {
-      return NextResponse.json({ error: 'Invalid visibility value' }, { status: 400 });
+    const changesTitle = data.title !== undefined && data.title !== existing.title;
+    const changesContent = data.content !== undefined && data.content !== existing.content;
+    const changesCategory = data.categoryId !== undefined && data.categoryId !== existing.categoryId;
+    if ((changesTitle || changesContent || changesCategory) && existing.category?.allowEdit === false) {
+      return NextResponse.json({ error: 'Entries in this category are locked' }, { status: 403 });
+    }
+
+    let category = existing.category;
+    let number = existing.number;
+    if (changesCategory) {
+      category = data.categoryId ? await prisma.category.findUnique({ where: { id: data.categoryId } }) : null;
+      if (data.categoryId && !category) {
+        return NextResponse.json({ error: 'Category not found' }, { status: 400 });
+      }
+      number = category && category.titleStyle !== 'CUSTOM_TITLE' ? await nextEntryNumber(category.id) : null;
+    }
+
+    const title = data.title ?? existing.title;
+    if (!title && category?.titleStyle !== 'AUTO_NUMBER') {
+      return NextResponse.json({ error: 'Title is required' }, { status: 400 });
     }
 
     const entry = await prisma.entry.update({
       where: { id },
-      data: {
-        title,
-        content,
-        visibility: entryVisibility as Visibility,
-        categoryId: categoryId || null,
-        completed: Boolean(completed),
-      },
-      include: {
-        category: {
-          select: { id: true, name: true },
-        },
-      },
+      data: { ...data, number },
+      include: { category: { select: entryCategorySelect } },
     });
 
     return NextResponse.json(entry);
@@ -57,9 +72,15 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     }
 
     const { id } = await params;
-    await prisma.entry.delete({
-      where: { id },
-    });
+    const existing = await prisma.entry.findUnique({ where: { id }, include: { category: true } });
+    if (!existing) {
+      return NextResponse.json({ error: 'Entry not found' }, { status: 404 });
+    }
+    if (existing.category?.allowDelete === false) {
+      return NextResponse.json({ error: 'Entries in this category cannot be deleted' }, { status: 403 });
+    }
+
+    await prisma.entry.delete({ where: { id } });
 
     return NextResponse.json({ message: 'Entry deleted' });
   } catch (error) {
