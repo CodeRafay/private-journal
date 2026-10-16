@@ -7,10 +7,10 @@ import SearchBar from '@/components/SearchBar';
 import EntryCard from '@/components/EntryCard';
 import EntryForm from '@/components/EntryForm';
 import CategorySidebar from '@/components/CategorySidebar';
+import CategoryForm, { type CategorySettings } from '@/components/CategoryForm';
 
-interface Category {
+interface Category extends CategorySettings {
   id: string;
-  name: string;
   _count?: { entries: number };
 }
 
@@ -46,6 +46,7 @@ export default function AdminDashboard() {
   const [total, setTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
   // Without a cursor this reloads the first page.
@@ -189,20 +190,22 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleRenameCategory = async (id: string, name: string) => {
+  const handleSaveCategory = async (id: string, settings: CategorySettings): Promise<string | null> => {
     try {
       const response = await fetch(`/api/categories/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify(settings),
       });
+      if (!response.ok) return (await response.json()).error ?? 'Failed to save category';
 
-      if (response.ok) {
-        fetchCategories();
-        fetchEntries();
-      }
+      setEditingCategory(null);
+      fetchCategories();
+      fetchEntries();
+      return null;
     } catch (error) {
-      console.error('Failed to rename category:', error);
+      console.error('Failed to save category:', error);
+      return 'Failed to save category';
     }
   };
 
@@ -243,7 +246,7 @@ export default function AdminDashboard() {
         setSidebarOpen(false);
       }}
       onCreateCategory={handleCreateCategory}
-      onRenameCategory={handleRenameCategory}
+      onEditCategory={(c) => setEditingCategory(categories.find((x) => x.id === c.id) ?? null)}
       onDeleteCategory={handleDeleteCategory}
       isAdmin={true}
     />
@@ -346,6 +349,14 @@ export default function AdminDashboard() {
           )}
         </div>
       </div>
+
+      {editingCategory && (
+        <CategoryForm
+          initialData={editingCategory}
+          onSubmit={(settings) => handleSaveCategory(editingCategory.id, settings)}
+          onCancel={() => setEditingCategory(null)}
+        />
+      )}
 
       {/* Entry form modal */}
       {showEntryForm && (
