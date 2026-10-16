@@ -42,18 +42,35 @@ export default function AdminDashboard() {
   const [showEntryForm, setShowEntryForm] = useState(false);
   const [editingEntry, setEditingEntry] = useState<EntryFormData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [total, setTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
-  const fetchEntries = useCallback(() => {
+  // Without a cursor this reloads the first page.
+  // shortcut: mutations reload page 1, so loaded older pages collapse; patch entries in place if that gets annoying.
+  const fetchEntries = useCallback((cursor?: string) => {
     const params = new URLSearchParams();
     if (searchQuery) params.set('search', searchQuery);
     if (selectedCategoryId) params.set('category', selectedCategoryId);
+    if (cursor) params.set('cursor', cursor);
 
     return fetch(`/api/entries?${params.toString()}`)
       .then((response) => (response.ok ? response.json() : null))
-      .then((data) => data && setEntries(data))
+      .then((data) => {
+        if (!data) return;
+        setEntries((prev) => (cursor ? [...prev, ...data.entries] : data.entries));
+        setNextCursor(data.nextCursor);
+        setTotal(data.total);
+      })
       .catch((error) => console.error('Failed to fetch entries:', error));
   }, [searchQuery, selectedCategoryId]);
+
+  const loadMore = () => {
+    if (!nextCursor) return;
+    setLoadingMore(true);
+    fetchEntries(nextCursor).finally(() => setLoadingMore(false));
+  };
 
   const fetchCategories = useCallback(() => {
     return fetch('/api/categories')
@@ -348,6 +365,15 @@ export default function AdminDashboard() {
                   onCategoryChange={handleCategoryChange}
                 />
               ))}
+              {nextCursor && (
+                <button
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  className="w-full py-3 bg-dark-surface border border-dark-surface-2 text-gray-300 rounded-lg hover:border-accent-red/50 transition-colors disabled:opacity-50"
+                >
+                  {loadingMore ? 'Loading...' : `Load more (${entries.length} of ${total})`}
+                </button>
+              )}
             </div>
           )}
         </div>

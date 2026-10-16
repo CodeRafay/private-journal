@@ -3,11 +3,14 @@ import prisma from '@/lib/prisma';
 import { getRole } from '@/lib/session';
 import { Prisma, Visibility } from '@/generated/prisma';
 
+const PAGE_SIZE = 20;
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || '';
     const categoryId = searchParams.get('category') || '';
+    const cursor = searchParams.get('cursor') || '';
     const role = await getRole(request);
     if (!role) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -28,18 +31,27 @@ export async function GET(request: Request) {
       ],
     };
 
-    const entries = await prisma.entry.findMany({
-      where: whereClause,
-      include: {
-        category: {
-          select: { id: true, name: true },
+    // One extra row tells us whether another page exists.
+    const [rows, total] = await Promise.all([
+      prisma.entry.findMany({
+        where: whereClause,
+        include: {
+          category: {
+            select: { id: true, name: true },
+          },
         },
-      },
-      take: 50,
-      orderBy: { createdAt: 'desc' },
-    });
+        take: PAGE_SIZE + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        // id breaks ties so the cursor order is stable
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+      prisma.entry.count({ where: whereClause }),
+    ]);
 
-    return NextResponse.json(entries);
+    const entries = rows.slice(0, PAGE_SIZE);
+    const nextCursor = rows.length > PAGE_SIZE ? entries[entries.length - 1].id : null;
+
+    return NextResponse.json({ entries, nextCursor, total });
   } catch (error) {
     console.error('Entries GET Error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
