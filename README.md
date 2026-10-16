@@ -203,14 +203,7 @@ private-journal/
 The app runs on [Vercel](https://vercel.com)'s free Hobby plan (non-commercial use) with a free [Neon](https://neon.tech/) Postgres database. Check both providers' current free-tier limits when you sign up.
 
 #### 1. Create the database
-- Create a Neon project and copy its **pooled** connection string.
-- Apply the migrations from your machine:
-
-```bash
-DATABASE_URL="<neon pooled url>" npx prisma migrate deploy
-```
-
-Run this again whenever a new migration is added, before deploying that code.
+Create a Neon project and copy its **pooled** connection string. You don't need to run migrations yourself: every Vercel deploy applies pending ones (see step 3).
 
 #### 2. Import the project into Vercel
 - In the [Vercel Dashboard](https://vercel.com/dashboard), click "Add New" → "Project" and import the GitHub repository.
@@ -226,7 +219,7 @@ SESSION_SECRET=<random 64-char hex>
 Use the **raw** hash lines here (no quotes, no `\` escapes).
 
 #### 3. Deploy
-Click "Deploy". The build runs `npm install`, whose `postinstall` step generates the Prisma client, and then `next build`.
+Click "Deploy". The build runs `npm install`, whose `postinstall` step generates the Prisma client. Vercel then runs the `vercel-build` script, `prisma migrate deploy && next build`, so new database migrations are applied before the new code goes live. A local `npm run build` never touches the database.
 
 ### Alternative Deployment Options
 
