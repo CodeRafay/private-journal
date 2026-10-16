@@ -34,6 +34,7 @@ export default function ViewerDashboard() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [total, setTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
   // Without a cursor this reloads the first page.
@@ -91,26 +92,47 @@ export default function ViewerDashboard() {
     return acc;
   }, {} as Record<string, Entry[]>);
 
+  const sidebar = (
+    <CategorySidebar
+      categories={categories}
+      selectedCategoryId={selectedCategoryId}
+      onSelectCategory={(id) => {
+        setSelectedCategoryId(id);
+        setSidebarOpen(false);
+      }}
+      isAdmin={false}
+    />
+  );
+
   return (
     <div className="min-h-screen bg-dark-bg flex">
-      {/* Sidebar */}
-      <div className="w-64 flex-shrink-0">
-        <CategorySidebar
-          categories={categories}
-          selectedCategoryId={selectedCategoryId}
-          onSelectCategory={setSelectedCategoryId}
-          isAdmin={false}
-        />
-      </div>
+      {/* Sidebar: fixed column on md+, drawer below md */}
+      <div className="hidden md:block w-64 flex-shrink-0">{sidebar}</div>
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Categories">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setSidebarOpen(false)} />
+          <div className="relative w-64 max-w-[80vw] h-full">{sidebar}</div>
+        </div>
+      )}
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="bg-dark-surface border-b border-dark-surface-2 p-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-white">Shared Journal Entries</h1>
+        <header className="bg-dark-surface border-b border-dark-surface-2 p-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open categories"
+              aria-expanded={sidebarOpen}
+              className="md:hidden px-3 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+            >
+              ☰
+            </button>
+            <h1 className="text-lg sm:text-xl font-bold text-white">Shared Journal Entries</h1>
+          </div>
           <button
             onClick={handleLogout}
-            className="px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+            className="px-3 sm:px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
           >
             Logout
           </button>

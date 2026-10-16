@@ -75,11 +75,11 @@ export default function EntryCard({
         {entry.content}
       </p>
 
-      <div className="flex items-center justify-between text-xs text-gray-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
         <span>Updated {formatDate(entry.updatedAt)}</span>
 
         {isAdmin && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onToggleCompleted && (
               <button
                 onClick={() => onToggleCompleted(entry.id, !entry.completed)}

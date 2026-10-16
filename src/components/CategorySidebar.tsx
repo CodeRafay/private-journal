@@ -178,7 +178,8 @@ export default function CategorySidebar({
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
               placeholder="New category"
-              className="flex-1 px-3 py-2 bg-dark-bg border border-dark-surface-2 rounded text-white text-sm placeholder-gray-500 focus:outline-none focus:border-accent-red"
+              aria-label="New category"
+              className="flex-1 min-w-0 px-3 py-2 bg-dark-bg border border-dark-surface-2 rounded text-white text-sm placeholder-gray-500 focus:outline-none focus:border-accent-red"
             />
             <button
               type="submit"
