@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface SearchBarProps {
   onSearch: (query: string) => void;
@@ -9,16 +9,20 @@ interface SearchBarProps {
 
 export default function SearchBar({ onSearch, placeholder = 'Search entries...' }: SearchBarProps) {
   const [query, setQuery] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    clearTimeout(timer.current);
     onSearch(query);
   };
 
+  // Search once typing pauses instead of on every keystroke.
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setQuery(value);
-    onSearch(value);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => onSearch(value), 300);
   };
 
   return (
