@@ -43,7 +43,6 @@ export default function AdminDashboard() {
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
   // Without a cursor this reloads the first page.
-  // shortcut: mutations reload page 1, so loaded older pages collapse; patch entries in place if that gets annoying.
   const fetchEntries = useCallback((cursor?: string) => {
     const params = new URLSearchParams();
     if (searchQuery) params.set('search', searchQuery);
@@ -110,6 +109,10 @@ export default function AdminDashboard() {
     }
   };
 
+  // Put an updated entry back where it was, so loaded pages and the open reader stay put.
+  // A changed date only re-sorts on the next load.
+  const replaceEntry = (updated: Entry) => setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+
   const handleUpdateEntry = async (data: EntryFormData) => {
     if (!data.id) return;
 
@@ -123,7 +126,7 @@ export default function AdminDashboard() {
       if (response.ok) {
         setShowEntryForm(false);
         setEditingEntry(null);
-        fetchEntries();
+        replaceEntry(await response.json());
         fetchCategories();
       }
     } catch (error) {
@@ -137,7 +140,11 @@ export default function AdminDashboard() {
     try {
       const response = await fetch(`/api/entries/${id}`, { method: 'DELETE' });
       if (response.ok) {
-        fetchEntries();
+        const remaining = entries.length - 1;
+        setEntries((prev) => prev.filter((e) => e.id !== id));
+        setTotal((t) => t - 1);
+        // An open reader moves on to the next older entry (or the previous one at the end).
+        setReaderIndex((i) => (i === null || remaining === 0 ? null : Math.min(i, remaining - 1)));
         fetchCategories();
       }
     } catch (error) {
@@ -155,7 +162,7 @@ export default function AdminDashboard() {
       });
 
       if (response.ok) {
-        fetchEntries();
+        replaceEntry(await response.json());
         if (refreshCategories) fetchCategories();
       }
     } catch (error) {
@@ -382,6 +389,9 @@ export default function AdminDashboard() {
           onLoadMore={() => fetchEntries(nextCursor ?? undefined)}
           onIndexChange={setReaderIndex}
           onClose={() => setReaderIndex(null)}
+          onEdit={handleEditEntry}
+          onDelete={handleDeleteEntry}
+          paused={showEntryForm}
         />
       )}
     </div>

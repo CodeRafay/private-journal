@@ -12,10 +12,26 @@ interface EntryReaderProps {
   onLoadMore: () => Promise<unknown>;
   onIndexChange: (index: number) => void;
   onClose: () => void;
+  /** Admin only; hidden when the entry's category locks editing/deleting. */
+  onEdit?: (entry: Entry) => void;
+  onDelete?: (id: string) => void;
+  /** True while a dialog (e.g. the edit form) is open over the reader: ignore its keys. */
+  paused?: boolean;
 }
 
 // Full-screen reading view over the loaded list (newest first). ← newer, → older, Esc closes.
-export default function EntryReader({ entries, index, total, hasMore, onLoadMore, onIndexChange, onClose }: EntryReaderProps) {
+export default function EntryReader({
+  entries,
+  index,
+  total,
+  hasMore,
+  onLoadMore,
+  onIndexChange,
+  onClose,
+  onEdit,
+  onDelete,
+  paused = false,
+}: EntryReaderProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const entry = entries[index];
   const canNewer = index > 0;
@@ -36,6 +52,7 @@ export default function EntryReader({ entries, index, total, hasMore, onLoadMore
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (paused) return;
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowLeft') newer();
       else if (e.key === 'ArrowRight') older();
@@ -48,6 +65,8 @@ export default function EntryReader({ entries, index, total, hasMore, onLoadMore
   if (!entry) return null;
 
   const showDate = entry.category?.showDate !== false;
+  const canEdit = onEdit && entry.category?.allowEdit !== false;
+  const canDelete = onDelete && entry.category?.allowDelete !== false;
   const navButton =
     'px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-40 disabled:hover:bg-dark-surface-2';
 
@@ -56,15 +75,30 @@ export default function EntryReader({ entries, index, total, hasMore, onLoadMore
       role="dialog"
       aria-modal="true"
       aria-labelledby="reader-title"
-      className="fixed inset-0 z-50 bg-dark-bg flex flex-col"
+      className="fixed inset-0 z-40 bg-dark-bg flex flex-col"
     >
       <div className="flex items-center justify-between gap-2 p-4 border-b border-dark-surface-2">
         <span className="text-sm text-gray-400">
           Entry {index + 1} of {total}
         </span>
-        <button ref={closeRef} onClick={onClose} className={navButton} aria-label="Close reader">
-          ✕
-        </button>
+        <div className="flex items-center gap-2">
+          {canEdit && (
+            <button onClick={() => onEdit(entry)} className={navButton}>
+              Edit
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => onDelete(entry.id)}
+              className="px-4 py-2 bg-accent-red/20 text-accent-red-light rounded-lg hover:bg-accent-red/30 transition-colors"
+            >
+              Delete
+            </button>
+          )}
+          <button ref={closeRef} onClick={onClose} className={navButton} aria-label="Close reader">
+            ✕
+          </button>
+        </div>
       </div>
 
       <article className="flex-1 overflow-y-auto">
