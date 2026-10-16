@@ -284,7 +284,7 @@ export default function AdminDashboard() {
               onClick={handleLogout}
               className="px-3 sm:px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
             >
-              Logout
+              Lock
             </button>
           </div>
         </header>

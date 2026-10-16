@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 interface KeypadProps {
   value: string;
   maxLength?: number;
@@ -8,6 +10,8 @@ interface KeypadProps {
 }
 
 export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: KeypadProps) {
+  const [showPin, setShowPin] = useState(false);
+
   const handleDigit = (digit: string) => {
     if (value.length < maxLength) {
       onChange(value + digit);
@@ -23,6 +27,21 @@ export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: Key
       onSubmit();
     }
   };
+
+  // Physical keyboard: digits (incl. numpad), Backspace, Enter.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) handleDigit(e.key);
+      else if (e.key === 'Backspace') handleDelete();
+      else if (e.key === 'Enter') handleEnter();
+      else return;
+      // Also stops Enter from "clicking" a focused keypad button on top of submitting.
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'DEL', '0', 'ENTER'];
 
@@ -40,10 +59,21 @@ export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: Key
             }`}
           >
             {i < value.length && (
-              <span className="text-accent-red-light text-xl">•</span>
+              <span className="text-accent-red-light text-xl">{showPin ? value[i] : '•'}</span>
             )}
           </div>
         ))}
+      </div>
+
+      <div className="flex justify-center -mt-3 mb-4">
+        <button
+          type="button"
+          onClick={() => setShowPin((v) => !v)}
+          aria-pressed={showPin}
+          className="text-xs text-gray-400 hover:text-gray-200 px-2 py-1"
+        >
+          {showPin ? '🙈 Hide PIN' : '👁 Show PIN'}
+        </button>
       </div>
 
       {/* Keypad grid */}
