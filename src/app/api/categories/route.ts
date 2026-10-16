@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getRole } from '@/lib/session';
+import { parseCategoryInput } from '@/lib/validate';
 
 export async function GET(request: Request) {
   try {
-    if (!(await getRole(request))) {
+    const role = await getRole(request);
+    if (!role) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -12,7 +14,8 @@ export async function GET(request: Request) {
       orderBy: { name: 'asc' },
       include: {
         _count: {
-          select: { entries: true },
+          // Viewers must not learn how many private entries a category holds.
+          select: { entries: role === 'admin' ? true : { where: { visibility: 'SHARED' } } },
         },
       },
     });
@@ -31,25 +34,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    const { name } = await request.json();
-
-    if (!name || typeof name !== 'string' || name.trim().length === 0) {
-      return NextResponse.json({ error: 'Category name is required' }, { status: 400 });
+    const parsed = parseCategoryInput(await request.json().catch(() => null));
+    if (!parsed.data) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
-
-    const trimmedName = name.trim();
+    const { data } = parsed;
 
     const existingCategory = await prisma.category.findUnique({
-      where: { name: trimmedName },
+      where: { name: data.name },
     });
 
     if (existingCategory) {
       return NextResponse.json({ error: 'Category already exists' }, { status: 409 });
     }
 
-    const category = await prisma.category.create({
-      data: { name: trimmedName },
-    });
+    const category = await prisma.category.create({ data });
 
     return NextResponse.json(category, { status: 201 });
   } catch (error) {

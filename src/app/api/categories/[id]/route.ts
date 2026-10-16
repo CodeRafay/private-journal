@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getRole } from '@/lib/session';
+import { parseCategoryInput } from '@/lib/validate';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -14,16 +15,14 @@ export async function PUT(request: Request, { params }: RouteParams) {
     }
 
     const { id } = await params;
-    const { name } = await request.json();
-
-    if (!name || typeof name !== 'string' || name.trim().length === 0) {
-      return NextResponse.json({ error: 'Category name is required' }, { status: 400 });
+    const parsed = parseCategoryInput(await request.json().catch(() => null));
+    if (!parsed.data) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
-
-    const trimmedName = name.trim();
+    const { data } = parsed;
 
     const existingCategory = await prisma.category.findUnique({
-      where: { name: trimmedName },
+      where: { name: data.name },
     });
 
     if (existingCategory && existingCategory.id !== id) {
@@ -32,7 +31,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
     const category = await prisma.category.update({
       where: { id },
-      data: { name: trimmedName },
+      data,
     });
 
     return NextResponse.json(category);

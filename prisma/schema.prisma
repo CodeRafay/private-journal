@@ -15,11 +15,22 @@ datasource db {
 }
 
 model Category {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  entries   Entry[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String     @id @default(uuid())
+  name        String     @unique
+  icon        String?
+  titleStyle  TitleStyle @default(CUSTOM_TITLE)
+  showDate    Boolean    @default(true)
+  allowEdit   Boolean    @default(true)
+  allowDelete Boolean    @default(true)
+  entries     Entry[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+enum TitleStyle {
+  CUSTOM_TITLE
+  AUTO_NUMBER
+  CUSTOM_AND_AUTO
 }
 
 model Entry {
@@ -30,6 +41,7 @@ model Entry {
   updatedAt  DateTime   @updatedAt
   visibility Visibility @default(PRIVATE)
   completed  Boolean    @default(false)
+  number     Int?
   categoryId String?
   category   Category?  @relation(fields: [categoryId], references: [id])
 }
