@@ -14,6 +14,7 @@ interface EntryFormData {
   content: string;
   visibility: 'PRIVATE' | 'SHARED';
   categoryId: string | null;
+  createdAt?: string;
 }
 
 interface EntryFormProps {
@@ -22,6 +23,9 @@ interface EntryFormProps {
   onSubmit: (data: EntryFormData) => void;
   onCancel: () => void;
 }
+
+// <input type="datetime-local"> wants local time as "YYYY-MM-DDTHH:mm".
+const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 export default function EntryForm({
   categories,
@@ -34,6 +38,8 @@ export default function EntryForm({
   const [content, setContent] = useState(initialData?.content ?? '');
   const [visibility, setVisibility] = useState<'PRIVATE' | 'SHARED'>(initialData?.visibility ?? 'PRIVATE');
   const [categoryId, setCategoryId] = useState<string | null>(initialData?.categoryId ?? null);
+  const [initialDate] = useState(() => toLocalInput(initialData?.createdAt ? new Date(initialData.createdAt) : new Date()));
+  const [date, setDate] = useState(initialDate);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,6 +53,8 @@ export default function EntryForm({
         content,
         visibility,
         categoryId,
+        // Only send the date when it was changed: the input drops seconds, which would reorder same-minute entries.
+        ...(date !== initialDate && { createdAt: new Date(date).toISOString() }),
       });
     } finally {
       setLoading(false);
@@ -148,6 +156,21 @@ export default function EntryForm({
                   </label>
                 </div>
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="entry-date" className="block text-sm font-medium text-gray-300 mb-1">
+                Date
+              </label>
+              <input
+                id="entry-date"
+                type="datetime-local"
+                value={date}
+                max={toLocalInput(new Date())}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red [color-scheme:dark]"
+                required
+              />
             </div>
 
             <div className="flex justify-end gap-3 pt-4">

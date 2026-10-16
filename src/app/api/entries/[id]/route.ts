@@ -9,7 +9,7 @@ interface RouteParams {
 }
 
 // Partial update: only fields present in the body change. Toggling completed/visibility is always
-// allowed; changing title, content or category is blocked when the entry's category is locked.
+// allowed; changing title, content, category or date is blocked when the entry's category is locked.
 export async function PUT(request: Request, { params }: RouteParams) {
   try {
     const role = await getRole(request);
@@ -32,7 +32,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
     const changesTitle = data.title !== undefined && data.title !== existing.title;
     const changesContent = data.content !== undefined && data.content !== existing.content;
     const changesCategory = data.categoryId !== undefined && data.categoryId !== existing.categoryId;
-    if ((changesTitle || changesContent || changesCategory) && existing.category?.allowEdit === false) {
+    const changesDate = data.createdAt !== undefined && data.createdAt.getTime() !== existing.createdAt.getTime();
+    if ((changesTitle || changesContent || changesCategory || changesDate) && existing.category?.allowEdit === false) {
       return NextResponse.json({ error: 'Entries in this category are locked' }, { status: 403 });
     }
 

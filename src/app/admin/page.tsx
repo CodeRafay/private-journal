@@ -22,6 +22,7 @@ interface EntryFormData {
   content: string;
   visibility: 'PRIVATE' | 'SHARED';
   categoryId: string | null;
+  createdAt?: string;
 }
 
 export default function AdminDashboard() {
@@ -223,6 +224,7 @@ export default function AdminDashboard() {
       content: entry.content,
       visibility: entry.visibility,
       categoryId: entry.category?.id || null,
+      createdAt: entry.createdAt,
     });
     setShowEntryForm(true);
   };

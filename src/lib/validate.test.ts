@@ -48,3 +48,15 @@ test('entry: bad fields are rejected', () => {
   assert.equal(parseEntryInput({ content: '' }, p).error, 'Content is required');
   assert.equal(parseEntryInput('x', p).error, 'Invalid JSON payload');
 });
+
+test('entry: createdAt must be a real, non-future date', () => {
+  const p = { partial: true };
+  const past = '2024-03-01T10:30:00.000Z';
+  assert.equal(parseEntryInput({ createdAt: past }, p).data?.createdAt?.toISOString(), past);
+  assert.equal(parseEntryInput({ createdAt: 'not a date' }, p).error, 'Invalid date');
+  assert.equal(parseEntryInput({ createdAt: 12345 }, p).error, 'Invalid date');
+  const future = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+  assert.equal(parseEntryInput({ createdAt: future }, p).error, 'Date cannot be in the future');
+  // a client clock a minute ahead is tolerated
+  assert.ok(parseEntryInput({ createdAt: new Date(Date.now() + 60 * 1000).toISOString() }, p).data);
+});

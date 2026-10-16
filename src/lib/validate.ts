@@ -22,7 +22,11 @@ export type EntryInput = {
   visibility?: 'PRIVATE' | 'SHARED';
   completed?: boolean;
   categoryId?: string | null;
+  createdAt?: Date;
 };
+
+// Allows for a client clock that runs a little ahead of the server.
+const FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
 
 /**
  * Validates an entry body. With `partial` (PUT) every field is optional; otherwise content is required.
@@ -52,6 +56,12 @@ export function parseEntryInput(body: unknown, { partial }: { partial: boolean }
   if (b.categoryId !== undefined) {
     if (b.categoryId !== null && typeof b.categoryId !== 'string') return { error: 'Invalid category' };
     data.categoryId = b.categoryId || null;
+  }
+  if (b.createdAt !== undefined) {
+    const date = typeof b.createdAt === 'string' ? new Date(b.createdAt) : null;
+    if (!date || Number.isNaN(date.getTime())) return { error: 'Invalid date' };
+    if (date.getTime() > Date.now() + FUTURE_TOLERANCE_MS) return { error: 'Date cannot be in the future' };
+    data.createdAt = date;
   }
   return { data };
 }

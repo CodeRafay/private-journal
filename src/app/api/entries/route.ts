@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     if (!parsed.data) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
-    const { title = '', content, visibility = 'PRIVATE', categoryId = null } = parsed.data;
+    const { title = '', content, visibility = 'PRIVATE', categoryId = null, createdAt } = parsed.data;
 
     const category = categoryId ? await prisma.category.findUnique({ where: { id: categoryId } }) : null;
     if (categoryId && !category) {
@@ -83,6 +83,7 @@ export async function POST(request: Request) {
         content: content!, // required when partial is false
         visibility,
         categoryId,
+        createdAt,
         number: category && category.titleStyle !== 'CUSTOM_TITLE' ? await nextEntryNumber(category.id) : null,
       },
       include: { category: { select: entryCategorySelect } },

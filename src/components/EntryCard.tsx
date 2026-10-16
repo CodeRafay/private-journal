@@ -81,7 +81,7 @@ export default function EntryCard({
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-        {showDate ? <span>Updated {formatDate(entry.updatedAt)}</span> : <span />}
+        {showDate ? <time dateTime={entry.createdAt}>{formatDate(entry.createdAt)}</time> : <span />}
 
         {isAdmin && (
           <div className="flex flex-wrap items-center gap-2">
