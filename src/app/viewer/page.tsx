@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { logout } from '@/lib/auth';
+import { useIdleLock } from '@/lib/useIdleLock';
 import { useRouter } from 'next/navigation';
 import SearchBar from '@/components/SearchBar';
 import EntryCard from '@/components/EntryCard';
@@ -27,6 +28,8 @@ export default function ViewerDashboard() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [readerIndex, setReaderIndex] = useState<number | null>(null);
+
+  useIdleLock();
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
   // Without a cursor this reloads the first page.

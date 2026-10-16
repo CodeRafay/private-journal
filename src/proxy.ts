@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { verifySession, SESSION_COOKIE } from '@/lib/session';
+import { verifySession, signSession, needsRefresh, sessionCookieOptions, SESSION_COOKIE } from '@/lib/session';
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -10,7 +10,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const role = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
+  const session = request.cookies.get(SESSION_COOKIE)?.value;
+  const role = await verifySession(session);
 
   if (!role) {
     if (pathname.startsWith('/api/')) {
@@ -28,7 +29,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  // session is set whenever role is; keep active sessions alive (sliding expiry).
+  if (session && needsRefresh(session)) {
+    response.cookies.set(SESSION_COOKIE, await signSession(role), sessionCookieOptions);
+  }
+  return response;
 }
 
 export const config = {

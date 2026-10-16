@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { serialize } from 'cookie';
 import prisma from '@/lib/prisma';
-import { signSession, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, type Role } from '@/lib/session';
+import { signSession, SESSION_COOKIE, sessionCookieOptions, type Role } from '@/lib/session';
 
 const MAX_FAILURES = 5;
 const LOCK_MINUTES = 15;
@@ -73,13 +73,7 @@ export async function POST(request: Request) {
 
     await prisma.loginAttempt.deleteMany({ where: { ip } });
 
-    const cookie = serialize(SESSION_COOKIE, await signSession(role), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: SESSION_MAX_AGE_SECONDS,
-      path: '/',
-    });
+    const cookie = serialize(SESSION_COOKIE, await signSession(role), sessionCookieOptions);
 
     const response = NextResponse.json({ role });
     response.headers.set('Set-Cookie', cookie);

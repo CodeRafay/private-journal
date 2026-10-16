@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { logout } from '@/lib/auth';
+import { useIdleLock } from '@/lib/useIdleLock';
 import { useRouter } from 'next/navigation';
 import SearchBar from '@/components/SearchBar';
 import EntryCard from '@/components/EntryCard';
@@ -40,6 +41,9 @@ export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [readerIndex, setReaderIndex] = useState<number | null>(null);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+
+  // No auto-lock while a form could hold unsaved text.
+  useIdleLock(!showEntryForm && !editingCategory);
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
   // Without a cursor this reloads the first page.

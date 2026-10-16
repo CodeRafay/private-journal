@@ -6,7 +6,16 @@ import { parse } from 'cookie';
 export type Role = 'admin' | 'viewer';
 
 export const SESSION_COOKIE = 'session_role';
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day
+// Sliding: proxy.ts re-issues the cookie once less than half is left, so it only lapses after an hour without requests.
+export const SESSION_MAX_AGE_SECONDS = 60 * 60; // 1 hour
+
+export const sessionCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict' as const,
+  maxAge: SESSION_MAX_AGE_SECONDS,
+  path: '/',
+};
 
 const encoder = new TextEncoder();
 
@@ -51,6 +60,11 @@ export async function verifySession(value: string | undefined, now = Date.now())
   // subtle.verify compares in constant time
   const ok = await crypto.subtle.verify('HMAC', await getKey(), sigBytes, encoder.encode(`${role}.${expires}`));
   return ok ? role : null;
+}
+
+/** For an already verified cookie value: true once less than half of its lifetime is left. */
+export function needsRefresh(value: string, now = Date.now()): boolean {
+  return Number(value.split('.')[1]) - now < (SESSION_MAX_AGE_SECONDS * 1000) / 2;
 }
 
 export function getRole(request: Request): Promise<Role | null> {

@@ -17,7 +17,7 @@
 - **📤 Markdown Export**: Download the whole journal as a single Markdown file (also a simple backup)
 - **📱 Mobile Friendly**: Category drawer, wrapping cards and paginated lists ("Load more") on small screens
 - **🔢 PIN Keypad Login**: Numeric keypad that also accepts typing, with a show/hide PIN toggle and a Lock button
-- **🔐 Secure**: bcrypt-hashed PINs, HMAC-signed session cookie, login lockout after repeated failed attempts
+- **🔐 Secure**: bcrypt-hashed PINs, HMAC-signed 1-hour sliding session, auto-lock after 15 minutes idle, login lockout after repeated failed attempts
 
 ## 🚀 Tech Stack
 

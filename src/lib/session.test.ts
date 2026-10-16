@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { signSession, verifySession, getRole, SESSION_MAX_AGE_SECONDS } from './session.ts';
+import { signSession, verifySession, getRole, needsRefresh, SESSION_MAX_AGE_SECONDS } from './session.ts';
 
 process.env.SESSION_SECRET = 'test-secret';
 
@@ -46,4 +46,12 @@ test('getRole reads the cookie header', async () => {
   const req = new Request('http://x/', { headers: { cookie: `a=b; session_role=${token}` } });
   assert.equal(await getRole(req), 'viewer');
   assert.equal(await getRole(new Request('http://x/', { headers: { cookie: 'session_role=admin' } })), null);
+});
+
+test('needsRefresh is true only in the second half of the lifetime', async () => {
+  const now = Date.now();
+  const half = (SESSION_MAX_AGE_SECONDS * 1000) / 2;
+  assert.equal(needsRefresh(await signSession('admin', now), now), false);
+  assert.equal(needsRefresh(await signSession('admin', now), now + half - 1000), false);
+  assert.equal(needsRefresh(await signSession('admin', now), now + half + 1000), true);
 });
