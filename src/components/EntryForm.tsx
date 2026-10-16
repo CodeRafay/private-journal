@@ -5,6 +5,7 @@ import { useState } from 'react';
 interface Category {
   id: string;
   name: string;
+  titleStyle?: string;
 }
 
 interface EntryFormData {
@@ -52,6 +53,9 @@ export default function EntryForm({
     }
   };
 
+  // Entry #N categories number entries automatically and ignore the title.
+  const numberedOnly = categories.find((c) => c.id === categoryId)?.titleStyle === 'AUTO_NUMBER';
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-dark-surface border border-dark-surface-2 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -61,20 +65,24 @@ export default function EntryForm({
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-300 mb-1">
-                Title
-              </label>
-              <input
-                id="title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red"
-                placeholder="Entry title"
-                required
-              />
-            </div>
+            {numberedOnly ? (
+              <p className="text-sm text-gray-400">Entries in this category are numbered automatically (Entry #N).</p>
+            ) : (
+              <div>
+                <label htmlFor="title" className="block text-sm font-medium text-gray-300 mb-1">
+                  Title
+                </label>
+                <input
+                  id="title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red"
+                  placeholder="Entry title"
+                  required
+                />
+              </div>
+            )}
 
             <div>
               <label htmlFor="content" className="block text-sm font-medium text-gray-300 mb-1">

@@ -6,22 +6,12 @@ import { useRouter } from 'next/navigation';
 import SearchBar from '@/components/SearchBar';
 import EntryCard from '@/components/EntryCard';
 import CategorySidebar from '@/components/CategorySidebar';
+import type { Entry } from '@/lib/entry-display';
 
 interface Category {
   id: string;
   name: string;
   _count?: { entries: number };
-}
-
-interface Entry {
-  id: string;
-  title: string;
-  content: string;
-  visibility: 'PRIVATE' | 'SHARED';
-  completed: boolean;
-  createdAt: string;
-  updatedAt: string;
-  category?: { id: string; name: string } | null;
 }
 
 export default function ViewerDashboard() {

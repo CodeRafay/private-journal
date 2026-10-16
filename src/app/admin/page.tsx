@@ -7,22 +7,12 @@ import SearchBar from '@/components/SearchBar';
 import EntryCard from '@/components/EntryCard';
 import EntryForm from '@/components/EntryForm';
 import CategorySidebar from '@/components/CategorySidebar';
+import type { Entry } from '@/lib/entry-display';
 import CategoryForm, { type CategorySettings } from '@/components/CategoryForm';
 
 interface Category extends CategorySettings {
   id: string;
   _count?: { entries: number };
-}
-
-interface Entry {
-  id: string;
-  title: string;
-  content: string;
-  visibility: 'PRIVATE' | 'SHARED';
-  completed: boolean;
-  createdAt: string;
-  updatedAt: string;
-  category?: { id: string; name: string } | null;
 }
 
 interface EntryFormData {
@@ -235,7 +225,7 @@ export default function AdminDashboard() {
     setShowEntryForm(true);
   };
 
-  const categoryList = categories.map((c) => ({ id: c.id, name: c.name }));
+  const categoryList = categories.map((c) => ({ id: c.id, name: c.name, titleStyle: c.titleStyle }));
 
   const sidebar = (
     <CategorySidebar

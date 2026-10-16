@@ -1,15 +1,6 @@
 'use client';
 
-interface Entry {
-  id: string;
-  title: string;
-  content: string;
-  visibility: 'PRIVATE' | 'SHARED';
-  completed: boolean;
-  createdAt: string;
-  updatedAt: string;
-  category?: { id: string; name: string } | null;
-}
+import { displayTitle, type Entry } from '@/lib/entry-display';
 
 interface Category {
   id: string;
@@ -47,15 +38,21 @@ export default function EntryCard({
     });
   };
 
+  // The category's rules: hidden dates, and locked entries can't be edited, moved or deleted.
+  const showDate = entry.category?.showDate !== false;
+  const canEdit = entry.category?.allowEdit !== false;
+  const canDelete = entry.category?.allowDelete !== false;
+
   return (
     <div className={`bg-dark-surface border border-dark-surface-2 rounded-lg p-4 transition-all hover:border-accent-red/50 ${entry.completed ? 'opacity-60' : ''}`}>
       <div className="flex items-start justify-between mb-2">
         <h3 className={`text-lg font-semibold text-white ${entry.completed ? 'line-through' : ''}`}>
-          {entry.title}
+          {displayTitle(entry)}
         </h3>
         <div className="flex items-center gap-2">
           {entry.category && (
             <span className="px-2 py-1 text-xs bg-accent-red/20 text-accent-red-light rounded">
+              {entry.category.icon && <span className="mr-1">{entry.category.icon}</span>}
               {entry.category.name}
             </span>
           )}
@@ -76,7 +73,7 @@ export default function EntryCard({
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-        <span>Updated {formatDate(entry.updatedAt)}</span>
+        {showDate ? <span>Updated {formatDate(entry.updatedAt)}</span> : <span />}
 
         {isAdmin && (
           <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +104,7 @@ export default function EntryCard({
               </button>
             )}
 
-            {onCategoryChange && categories.length > 0 && (
+            {canEdit && onCategoryChange && categories.length > 0 && (
               <select
                 value={entry.category?.id || ''}
                 onChange={(e) => onCategoryChange(entry.id, e.target.value || null)}
@@ -122,7 +119,7 @@ export default function EntryCard({
               </select>
             )}
 
-            {onEdit && (
+            {canEdit && onEdit && (
               <button
                 onClick={() => onEdit(entry)}
                 className="px-2 py-1 bg-dark-surface-2 text-gray-300 rounded text-xs hover:bg-gray-600 transition-colors"
@@ -131,7 +128,7 @@ export default function EntryCard({
               </button>
             )}
 
-            {onDelete && (
+            {canDelete && onDelete && (
               <button
                 onClick={() => onDelete(entry.id)}
                 className="px-2 py-1 bg-accent-red/20 text-accent-red-light rounded text-xs hover:bg-accent-red/30 transition-colors"
