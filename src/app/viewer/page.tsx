@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import SearchBar from '@/components/SearchBar';
 import EntryCard from '@/components/EntryCard';
 import CategorySidebar from '@/components/CategorySidebar';
+import EntryReader from '@/components/EntryReader';
 import type { Entry } from '@/lib/entry-display';
 
 interface Category {
@@ -25,6 +26,7 @@ export default function ViewerDashboard() {
   const [total, setTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [readerIndex, setReaderIndex] = useState<number | null>(null);
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
   // Without a cursor this reloads the first page.
@@ -147,7 +149,7 @@ export default function ViewerDashboard() {
             // Show entries without grouping when a category is selected
             <div className="space-y-4">
               {entries.map((entry) => (
-                <EntryCard key={entry.id} entry={entry} isAdmin={false} />
+                <EntryCard key={entry.id} entry={entry} isAdmin={false} onOpen={() => setReaderIndex(entries.indexOf(entry))} />
               ))}
             </div>
           ) : (
@@ -164,7 +166,7 @@ export default function ViewerDashboard() {
                   </h2>
                   <div className="space-y-4">
                     {categoryEntries.map((entry) => (
-                      <EntryCard key={entry.id} entry={entry} isAdmin={false} />
+                      <EntryCard key={entry.id} entry={entry} isAdmin={false} onOpen={() => setReaderIndex(entries.indexOf(entry))} />
                     ))}
                   </div>
                 </div>
@@ -182,6 +184,17 @@ export default function ViewerDashboard() {
           )}
         </div>
       </div>
+      {readerIndex !== null && (
+        <EntryReader
+          entries={entries}
+          index={readerIndex}
+          total={total}
+          hasMore={nextCursor !== null}
+          onLoadMore={() => fetchEntries(nextCursor ?? undefined)}
+          onIndexChange={setReaderIndex}
+          onClose={() => setReaderIndex(null)}
+        />
+      )}
     </div>
   );
 }

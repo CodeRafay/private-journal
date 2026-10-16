@@ -7,6 +7,7 @@ import SearchBar from '@/components/SearchBar';
 import EntryCard from '@/components/EntryCard';
 import EntryForm from '@/components/EntryForm';
 import CategorySidebar from '@/components/CategorySidebar';
+import EntryReader from '@/components/EntryReader';
 import type { Entry } from '@/lib/entry-display';
 import CategoryForm, { type CategorySettings } from '@/components/CategoryForm';
 
@@ -36,6 +37,7 @@ export default function AdminDashboard() {
   const [total, setTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [readerIndex, setReaderIndex] = useState<number | null>(null);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
@@ -317,6 +319,7 @@ export default function AdminDashboard() {
                 <EntryCard
                   key={entry.id}
                   entry={entry}
+                  onOpen={() => setReaderIndex(entries.indexOf(entry))}
                   isAdmin={true}
                   categories={categoryList}
                   onEdit={handleEditEntry}
@@ -358,6 +361,17 @@ export default function AdminDashboard() {
             setShowEntryForm(false);
             setEditingEntry(null);
           }}
+        />
+      )}
+      {readerIndex !== null && (
+        <EntryReader
+          entries={entries}
+          index={readerIndex}
+          total={total}
+          hasMore={nextCursor !== null}
+          onLoadMore={() => fetchEntries(nextCursor ?? undefined)}
+          onIndexChange={setReaderIndex}
+          onClose={() => setReaderIndex(null)}
         />
       )}
     </div>

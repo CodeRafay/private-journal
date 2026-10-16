@@ -16,6 +16,7 @@ interface EntryCardProps {
   onToggleVisibility?: (id: string, visibility: 'PRIVATE' | 'SHARED') => void;
   onToggleCompleted?: (id: string, completed: boolean) => void;
   onCategoryChange?: (id: string, categoryId: string | null) => void;
+  onOpen?: () => void;
 }
 
 export default function EntryCard({
@@ -27,6 +28,7 @@ export default function EntryCard({
   onToggleVisibility,
   onToggleCompleted,
   onCategoryChange,
+  onOpen,
 }: EntryCardProps) {
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -47,7 +49,13 @@ export default function EntryCard({
     <div className={`bg-dark-surface border border-dark-surface-2 rounded-lg p-4 transition-all hover:border-accent-red/50 ${entry.completed ? 'opacity-60' : ''}`}>
       <div className="flex items-start justify-between mb-2">
         <h3 className={`text-lg font-semibold text-white ${entry.completed ? 'line-through' : ''}`}>
-          {displayTitle(entry)}
+          {onOpen ? (
+            <button onClick={onOpen} className="text-left hover:text-accent-red-light focus:outline-none focus-visible:underline">
+              {displayTitle(entry)}
+            </button>
+          ) : (
+            displayTitle(entry)
+          )}
         </h3>
         <div className="flex items-center gap-2">
           {entry.category && (
