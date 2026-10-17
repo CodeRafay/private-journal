@@ -18,6 +18,8 @@ interface CategorySidebarProps {
   onEditCategory?: (category: Category) => void;
   onDeleteCategory?: (id: string) => Promise<void>;
   isAdmin?: boolean;
+  /** Extra actions shown above Appearance (Export, Lock). */
+  footer?: React.ReactNode;
 }
 
 export default function CategorySidebar({
@@ -28,6 +30,7 @@ export default function CategorySidebar({
   onEditCategory,
   onDeleteCategory,
   isAdmin = false,
+  footer,
 }: CategorySidebarProps) {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,9 +62,11 @@ export default function CategorySidebar({
 
   return (
     <div className="bg-surface border-r border-line h-full flex flex-col">
-      <div className="p-4 border-b border-line">
-        <h2 className="text-lg font-semibold text-ink">Categories</h2>
+      <div className="px-4 pt-5 pb-3 flex items-baseline justify-between gap-2">
+        <span className="text-lg font-semibold text-ink">Raazdaan</span>
+        <span lang="ur" dir="rtl" className="font-urdu text-sm leading-loose text-accent-strong">راز دان</span>
       </div>
+      <h2 className="px-4 pb-1 text-xs uppercase tracking-wider text-muted">Categories</h2>
 
       <div className="flex-1 overflow-y-auto">
         <button
@@ -151,7 +156,8 @@ export default function CategorySidebar({
         </div>
       )}
 
-      <div className="p-2 border-t border-line">
+      <div className="p-2 border-t border-line flex flex-col">
+        {footer}
         <AppearanceMenu />
       </div>
     </div>

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* paper:… classes apply only in the Paper theme (layout differs per theme, not just colours). */
+@custom-variant paper (&:where([data-theme="paper"], [data-theme="paper"] *));
+
 /* Semantic colour tokens. Ink (dark) is the default; other themes override these variables. */
 @theme {
   --color-bg: #131211;

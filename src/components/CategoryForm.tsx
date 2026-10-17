@@ -18,6 +18,8 @@ interface CategoryFormProps {
   /** Resolves to an error message to show, or null on success. */
   onSubmit: (data: CategorySettings) => Promise<string | null>;
   onCancel: () => void;
+  /** Shown as "Delete category" when given. */
+  onDelete?: () => void;
 }
 
 const TITLE_STYLE_LABELS: Record<TitleStyle, string> = {
@@ -30,7 +32,7 @@ const inputClass =
   'w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
 
 // Settings modal for one category. Initial values only: the parent unmounts it on close.
-export default function CategoryForm({ initialData, onSubmit, onCancel }: CategoryFormProps) {
+export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete }: CategoryFormProps) {
   const [data, setData] = useState(initialData);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -134,6 +136,15 @@ export default function CategoryForm({ initialData, onSubmit, onCancel }: Catego
           </fieldset>
 
           <div className="flex justify-end gap-3 pt-2">
+            {onDelete && (
+              <button
+                type="button"
+                onClick={onDelete}
+                className="mr-auto px-4 py-2 text-accent-strong rounded-lg hover:bg-accent/15 transition-colors"
+              >
+                Delete category
+              </button>
+            )}
             <button
               type="button"
               onClick={onCancel}

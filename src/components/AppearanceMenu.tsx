@@ -9,7 +9,8 @@ const THEME_LABELS: Record<Theme, { name: string; swatch: string; ink: string }>
 };
 
 // Theme + font picker. Choices apply instantly and are remembered on this device.
-export default function AppearanceMenu({ className = '' }: { className?: string }) {
+// placement: 'up' in the sidebar footer, 'down' in Paper's top bar.
+export default function AppearanceMenu({ placement = 'up' }: { placement?: 'up' | 'down' }) {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('ink');
   const [font, setFont] = useState<FontId | ''>('');
@@ -46,17 +47,19 @@ export default function AppearanceMenu({ className = '' }: { className?: string 
   };
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} className="relative">
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="w-full text-left px-3 py-2 text-ink-soft rounded-lg hover:bg-surface-2 transition-colors"
+        className="w-full text-left px-3 py-2 text-sm text-ink-soft rounded-lg hover:bg-surface-2 transition-colors"
       >
         Appearance
       </button>
       {open && (
-        <div className="absolute bottom-full left-0 mb-2 w-64 max-w-[80vw] z-50 p-4 bg-surface border border-line rounded-lg shadow-xl space-y-4">
+        <div
+          className={`absolute ${placement === 'up' ? 'bottom-full left-0 mb-2' : 'top-full right-0 mt-2'} w-64 max-w-[80vw] z-50 p-4 bg-surface border border-line rounded-lg shadow-xl space-y-4`}
+        >
           <fieldset>
             <legend className="text-xs uppercase tracking-wider text-muted mb-2">Theme</legend>
             <div className="grid grid-cols-2 gap-2">
