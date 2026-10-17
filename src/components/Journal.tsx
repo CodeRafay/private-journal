@@ -58,7 +58,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
           if (!data) return [];
           setEntries((prev) => (cursor ? [...prev, ...data.entries] : data.entries));
           setNextCursor(data.nextCursor);
-          setTotal(data.total);
+          if (data.total !== undefined) setTotal(data.total);
           return data.entries as Entry[];
         })
         .catch((error) => {

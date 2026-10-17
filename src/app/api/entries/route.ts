@@ -43,7 +43,8 @@ export async function GET(request: Request) {
         // id breaks ties so the cursor order is stable
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       }),
-      prisma.entry.count({ where: whereClause }),
+      // Only the first page needs the total; "Load more" requests reuse the one the client already has.
+      cursor ? undefined : prisma.entry.count({ where: whereClause }),
     ]);
 
     const entries = rows.slice(0, PAGE_SIZE);

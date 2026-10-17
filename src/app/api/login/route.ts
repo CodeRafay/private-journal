@@ -71,7 +71,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid password' }, { status: 401 });
     }
 
-    await prisma.loginAttempt.deleteMany({ where: { ip } });
+    // Only clear failures that exist: skips a DB round trip on every normal login.
+    if (attempt) await prisma.loginAttempt.deleteMany({ where: { ip } });
 
     const cookie = serialize(SESSION_COOKIE, await signSession(role), sessionCookieOptions);
 
