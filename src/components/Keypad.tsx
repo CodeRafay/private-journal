@@ -54,12 +54,12 @@ export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: Key
             key={i}
             className={`w-8 h-10 border-2 rounded flex items-center justify-center transition-all ${
               i < value.length
-                ? 'border-accent-red bg-accent-red/10'
-                : 'border-dark-surface-2 bg-dark-surface'
+                ? 'border-accent bg-accent/10'
+                : 'border-line bg-surface'
             }`}
           >
             {i < value.length && (
-              <span className="text-accent-red-light text-xl">{showPin ? value[i] : '•'}</span>
+              <span className="text-accent-strong text-xl">{showPin ? value[i] : '•'}</span>
             )}
           </div>
         ))}
@@ -70,7 +70,7 @@ export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: Key
           type="button"
           onClick={() => setShowPin((v) => !v)}
           aria-pressed={showPin}
-          className="group flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-200 px-2 py-1 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-red"
+          className="group flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft px-2 py-1 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         >
           <PinEye open={showPin} />
           {showPin ? 'Hide PIN' : 'Show PIN'}
@@ -95,13 +95,13 @@ export default function Keypad({ value, maxLength = 8, onChange, onSubmit }: Key
               }}
               className={`
                 py-4 rounded-lg font-semibold text-lg transition-all
-                active:scale-95 active:shadow-[0_0_15px_rgba(178,34,34,0.5)]
+                active:scale-95 active:shadow-[0_0_15px_var(--color-accent)]
                 ${
                   isEnter
-                    ? 'bg-accent-red text-white hover:bg-accent-red-light'
+                    ? 'bg-accent text-on-accent hover:bg-accent-strong'
                     : isDelete
-                    ? 'bg-dark-surface-2 text-gray-300 hover:bg-gray-600'
-                    : 'bg-dark-surface border border-dark-surface-2 text-white hover:border-accent-red/50 hover:bg-dark-surface-2'
+                    ? 'bg-surface-2 text-ink-soft hover:bg-surface-3'
+                    : 'bg-surface border border-line text-ink hover:border-accent/50 hover:bg-surface-2'
                 }
               `}
             >
@@ -128,7 +128,7 @@ function PinEye({ open }: { open: boolean }) {
       <g className={`${lid} ${open ? 'scale-y-100 opacity-100' : 'scale-y-[0.08] opacity-0'}`}>
         <g className={`[transform-box:fill-box] origin-center ${open ? 'motion-safe:animate-blink' : ''}`}>
           <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
-          <circle cx="12" cy="12" r="3.2" className="fill-accent-red stroke-accent-red-light" />
+          <circle cx="12" cy="12" r="3.2" className="fill-accent stroke-accent-strong" />
           <circle cx="13.2" cy="10.8" r="0.9" className="fill-white stroke-none" />
         </g>
       </g>

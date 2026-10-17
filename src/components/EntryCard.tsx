@@ -46,11 +46,11 @@ export default function EntryCard({
   const canDelete = entry.category?.allowDelete !== false;
 
   return (
-    <div className={`bg-dark-surface border border-dark-surface-2 rounded-lg p-4 transition-all hover:border-accent-red/50 ${entry.completed ? 'opacity-60' : ''}`}>
+    <div className={`bg-surface border border-line rounded-lg p-4 transition-all hover:border-accent/50 ${entry.completed ? 'opacity-60' : ''}`}>
       <div className="flex items-start justify-between mb-2">
-        <h3 className={`text-lg font-semibold text-white ${entry.completed ? 'line-through' : ''}`}>
+        <h3 className={`text-lg font-semibold text-ink ${entry.completed ? 'line-through' : ''}`}>
           {onOpen ? (
-            <button onClick={onOpen} className="text-left hover:text-accent-red-light focus:outline-none focus-visible:underline">
+            <button onClick={onOpen} className="text-left hover:text-accent-strong focus:outline-none focus-visible:underline">
               {displayTitle(entry)}
             </button>
           ) : (
@@ -59,7 +59,7 @@ export default function EntryCard({
         </h3>
         <div className="flex items-center gap-2">
           {entry.category && (
-            <span className="px-2 py-1 text-xs bg-accent-red/20 text-accent-red-light rounded">
+            <span className="px-2 py-1 text-xs bg-accent/20 text-accent-strong rounded">
               {entry.category.icon && <span className="mr-1">{entry.category.icon}</span>}
               {entry.category.name}
             </span>
@@ -67,8 +67,8 @@ export default function EntryCard({
           <span
             className={`px-2 py-1 text-xs rounded ${
               entry.visibility === 'SHARED'
-                ? 'bg-green-900/30 text-green-400'
-                : 'bg-gray-700 text-gray-300'
+                ? 'bg-ok/15 text-ok'
+                : 'bg-surface-3 text-ink-soft'
             }`}
           >
             {entry.visibility === 'SHARED' ? 'Shared' : 'Private'}
@@ -76,11 +76,11 @@ export default function EntryCard({
         </div>
       </div>
 
-      <p className="text-gray-300 text-sm mb-3 whitespace-pre-wrap line-clamp-4">
+      <p className="text-ink-soft text-sm mb-3 whitespace-pre-wrap line-clamp-4">
         {entry.content}
       </p>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         {showDate ? <time dateTime={entry.createdAt}>{formatDate(entry.createdAt)}</time> : <span />}
 
         {isAdmin && (
@@ -90,8 +90,8 @@ export default function EntryCard({
                 onClick={() => onToggleCompleted(entry.id, !entry.completed)}
                 className={`px-2 py-1 rounded text-xs transition-colors ${
                   entry.completed
-                    ? 'bg-green-900/30 text-green-400 hover:bg-green-900/50'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    ? 'bg-ok/15 text-ok hover:bg-ok/25'
+                    : 'bg-surface-3 text-ink-soft hover:bg-surface-3'
                 }`}
               >
                 {entry.completed ? '✓ Done' : 'Mark Done'}
@@ -106,7 +106,7 @@ export default function EntryCard({
                     entry.visibility === 'SHARED' ? 'PRIVATE' : 'SHARED'
                   )
                 }
-                className="px-2 py-1 bg-dark-surface-2 text-gray-300 rounded text-xs hover:bg-gray-600 transition-colors"
+                className="px-2 py-1 bg-surface-2 text-ink-soft rounded text-xs hover:bg-surface-3 transition-colors"
               >
                 {entry.visibility === 'SHARED' ? 'Make Private' : 'Share'}
               </button>
@@ -116,7 +116,7 @@ export default function EntryCard({
               <select
                 value={entry.category?.id || ''}
                 onChange={(e) => onCategoryChange(entry.id, e.target.value || null)}
-                className="px-2 py-1 bg-dark-surface-2 text-gray-300 rounded text-xs border-none focus:outline-none focus:ring-1 focus:ring-accent-red"
+                className="px-2 py-1 bg-surface-2 text-ink-soft rounded text-xs border-none focus:outline-none focus:ring-1 focus:ring-accent"
               >
                 <option value="">No Category</option>
                 {categories.map((cat) => (
@@ -130,7 +130,7 @@ export default function EntryCard({
             {canEdit && onEdit && (
               <button
                 onClick={() => onEdit(entry)}
-                className="px-2 py-1 bg-dark-surface-2 text-gray-300 rounded text-xs hover:bg-gray-600 transition-colors"
+                className="px-2 py-1 bg-surface-2 text-ink-soft rounded text-xs hover:bg-surface-3 transition-colors"
               >
                 Edit
               </button>
@@ -139,7 +139,7 @@ export default function EntryCard({
             {canDelete && onDelete && (
               <button
                 onClick={() => onDelete(entry.id)}
-                className="px-2 py-1 bg-accent-red/20 text-accent-red-light rounded text-xs hover:bg-accent-red/30 transition-colors"
+                className="px-2 py-1 bg-accent/20 text-accent-strong rounded text-xs hover:bg-accent/30 transition-colors"
               >
                 Delete
               </button>

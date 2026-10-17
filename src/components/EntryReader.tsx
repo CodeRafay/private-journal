@@ -68,17 +68,17 @@ export default function EntryReader({
   const canEdit = onEdit && entry.category?.allowEdit !== false;
   const canDelete = onDelete && entry.category?.allowDelete !== false;
   const navButton =
-    'px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-40 disabled:hover:bg-dark-surface-2';
+    'px-4 py-2 bg-surface-2 text-ink-soft rounded-lg hover:bg-surface-3 transition-colors disabled:opacity-40 disabled:hover:bg-surface-2';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="reader-title"
-      className="fixed inset-0 z-40 bg-dark-bg flex flex-col"
+      className="fixed inset-0 z-40 bg-bg flex flex-col"
     >
-      <div className="flex items-center justify-between gap-2 p-4 border-b border-dark-surface-2">
-        <span className="text-sm text-gray-400">
+      <div className="flex items-center justify-between gap-2 p-4 border-b border-line">
+        <span className="text-sm text-muted">
           Entry {index + 1} of {total}
         </span>
         <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export default function EntryReader({
           {canDelete && (
             <button
               onClick={() => onDelete(entry.id)}
-              className="px-4 py-2 bg-accent-red/20 text-accent-red-light rounded-lg hover:bg-accent-red/30 transition-colors"
+              className="px-4 py-2 bg-accent/20 text-accent-strong rounded-lg hover:bg-accent/30 transition-colors"
             >
               Delete
             </button>
@@ -105,25 +105,25 @@ export default function EntryReader({
         <div className="max-w-2xl mx-auto px-4 py-8">
           <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
             {entry.category && (
-              <span className="px-2 py-1 bg-accent-red/20 text-accent-red-light rounded">
+              <span className="px-2 py-1 bg-accent/20 text-accent-strong rounded">
                 {entry.category.icon && <span className="mr-1">{entry.category.icon}</span>}
                 {entry.category.name}
               </span>
             )}
             {showDate && (
-              <time dateTime={entry.createdAt} className="text-gray-500">
+              <time dateTime={entry.createdAt} className="text-muted">
                 {new Date(entry.createdAt).toLocaleDateString('en-US', { dateStyle: 'full' })}
               </time>
             )}
           </div>
-          <h2 id="reader-title" className="text-2xl sm:text-3xl font-bold text-white mb-6">
+          <h2 id="reader-title" className="text-2xl sm:text-3xl font-bold text-ink mb-6">
             {displayTitle(entry)}
           </h2>
-          <p className="text-gray-200 text-base leading-relaxed whitespace-pre-wrap">{entry.content}</p>
+          <p className="text-ink-soft text-base leading-relaxed whitespace-pre-wrap">{entry.content}</p>
         </div>
       </article>
 
-      <div className="flex items-center justify-between gap-2 p-4 border-t border-dark-surface-2">
+      <div className="flex items-center justify-between gap-2 p-4 border-t border-line">
         <button onClick={newer} disabled={!canNewer} className={navButton}>
           ← Newer
         </button>

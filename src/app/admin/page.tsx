@@ -258,7 +258,7 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-dark-bg flex">
+    <div className="min-h-screen bg-bg flex">
       {/* Sidebar: fixed column on md+, drawer below md */}
       <div className="hidden md:block w-64 flex-shrink-0">{sidebar}</div>
       {sidebarOpen && (
@@ -271,24 +271,24 @@ export default function AdminDashboard() {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="bg-dark-surface border-b border-dark-surface-2 p-4 flex flex-wrap items-center justify-between gap-2">
+        <header className="bg-surface border-b border-line p-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label="Open categories"
               aria-expanded={sidebarOpen}
-              className="md:hidden px-3 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+              className="md:hidden px-3 py-2 bg-surface-2 text-ink-soft rounded-lg hover:bg-surface-3 transition-colors"
             >
               ☰
             </button>
-            <h1 className="text-lg sm:text-xl font-bold text-white">Admin Dashboard</h1>
+            <h1 className="text-lg sm:text-xl font-bold text-ink">Admin Dashboard</h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <a
               href="/api/export"
               download
               title="Download all entries as Markdown"
-              className="px-3 sm:px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+              className="px-3 sm:px-4 py-2 bg-surface-2 text-ink-soft rounded-lg hover:bg-surface-3 transition-colors"
             >
               Export
             </a>
@@ -297,13 +297,13 @@ export default function AdminDashboard() {
                 setEditingEntry(null);
                 setShowEntryForm(true);
               }}
-              className="px-3 sm:px-4 py-2 bg-accent-red text-white rounded-lg hover:bg-accent-red-light transition-colors"
+              className="px-3 sm:px-4 py-2 bg-accent text-on-accent rounded-lg hover:bg-accent-strong transition-colors"
             >
               + New Entry
             </button>
             <button
               onClick={handleLogout}
-              className="px-3 sm:px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+              className="px-3 sm:px-4 py-2 bg-surface-2 text-ink-soft rounded-lg hover:bg-surface-3 transition-colors"
             >
               Lock
             </button>
@@ -311,7 +311,7 @@ export default function AdminDashboard() {
         </header>
 
         {/* Search bar */}
-        <div className="p-4 border-b border-dark-surface-2">
+        <div className="p-4 border-b border-line">
           <SearchBar onSearch={setSearchQuery} placeholder="Search entries..." />
         </div>
 
@@ -319,17 +319,17 @@ export default function AdminDashboard() {
         <div className="flex-1 overflow-y-auto p-4">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="w-8 h-8 border-2 border-accent-red border-t-transparent rounded-full animate-spin" />
+              <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
             </div>
           ) : entries.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-gray-400">No entries found</p>
+              <p className="text-muted">No entries found</p>
               <button
                 onClick={() => {
                   setEditingEntry(null);
                   setShowEntryForm(true);
                 }}
-                className="mt-4 text-accent-red-light hover:underline"
+                className="mt-4 text-accent-strong hover:underline"
               >
                 Create your first entry
               </button>
@@ -354,7 +354,7 @@ export default function AdminDashboard() {
                 <button
                   onClick={loadMore}
                   disabled={loadingMore}
-                  className="w-full py-3 bg-dark-surface border border-dark-surface-2 text-gray-300 rounded-lg hover:border-accent-red/50 transition-colors disabled:opacity-50"
+                  className="w-full py-3 bg-surface border border-line text-ink-soft rounded-lg hover:border-accent/50 transition-colors disabled:opacity-50"
                 >
                   {loadingMore ? 'Loading...' : `Load more (${entries.length} of ${total})`}
                 </button>

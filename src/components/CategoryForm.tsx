@@ -27,7 +27,7 @@ const TITLE_STYLE_LABELS: Record<TitleStyle, string> = {
 };
 
 const inputClass =
-  'w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red';
+  'w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
 
 // Settings modal for one category. Initial values only: the parent unmounts it on close.
 export default function CategoryForm({ initialData, onSubmit, onCancel }: CategoryFormProps) {
@@ -60,18 +60,18 @@ export default function CategoryForm({ initialData, onSubmit, onCancel }: Catego
         role="dialog"
         aria-modal="true"
         aria-labelledby="category-form-title"
-        className="bg-dark-surface border border-dark-surface-2 rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-surface border border-line rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto"
       >
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <h2 id="category-form-title" className="text-xl font-bold text-white">
+          <h2 id="category-form-title" className="text-xl font-bold text-ink">
             Category settings
           </h2>
 
-          {error && <p className="text-accent-red-light text-sm">{error}</p>}
+          {error && <p className="text-accent-strong text-sm">{error}</p>}
 
           <div className="grid grid-cols-[1fr_6rem] gap-3">
             <div>
-              <label htmlFor="category-name" className="block text-sm font-medium text-gray-300 mb-1">
+              <label htmlFor="category-name" className="block text-sm font-medium text-ink-soft mb-1">
                 Name
               </label>
               <input
@@ -83,7 +83,7 @@ export default function CategoryForm({ initialData, onSubmit, onCancel }: Catego
               />
             </div>
             <div>
-              <label htmlFor="category-icon" className="block text-sm font-medium text-gray-300 mb-1">
+              <label htmlFor="category-icon" className="block text-sm font-medium text-ink-soft mb-1">
                 Icon
               </label>
               <input
@@ -98,7 +98,7 @@ export default function CategoryForm({ initialData, onSubmit, onCancel }: Catego
           </div>
 
           <div>
-            <label htmlFor="category-title-style" className="block text-sm font-medium text-gray-300 mb-1">
+            <label htmlFor="category-title-style" className="block text-sm font-medium text-ink-soft mb-1">
               Entry titles
             </label>
             <select
@@ -116,20 +116,20 @@ export default function CategoryForm({ initialData, onSubmit, onCancel }: Catego
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-gray-300 mb-1">Rules</legend>
+            <legend className="text-sm font-medium text-ink-soft mb-1">Rules</legend>
             {toggles.map(({ key, label }) => (
-              <label key={key} className="flex items-center gap-2 text-gray-300 cursor-pointer">
+              <label key={key} className="flex items-center gap-2 text-ink-soft cursor-pointer">
                 <input
                   type="checkbox"
                   checked={data[key]}
                   onChange={(e) => set(key, e.target.checked)}
-                  className="accent-accent-red"
+                  className="accent-accent"
                 />
                 {label}
               </label>
             ))}
             {!data.allowEdit && (
-              <p className="text-xs text-gray-500">Locked entries can still be marked done and shared.</p>
+              <p className="text-xs text-muted">Locked entries can still be marked done and shared.</p>
             )}
           </fieldset>
 
@@ -137,14 +137,14 @@ export default function CategoryForm({ initialData, onSubmit, onCancel }: Catego
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+              className="px-4 py-2 bg-surface-2 text-ink-soft rounded-lg hover:bg-surface-3 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-accent-red text-white rounded-lg hover:bg-accent-red-light transition-colors disabled:opacity-50"
+              className="px-4 py-2 bg-accent text-on-accent rounded-lg hover:bg-accent-strong transition-colors disabled:opacity-50"
             >
               {loading ? 'Saving...' : 'Save'}
             </button>

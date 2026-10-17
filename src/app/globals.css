@@ -1,12 +1,19 @@
 @import "tailwindcss";
 
+/* Semantic colour tokens. Ink (dark) is the default; other themes override these variables. */
 @theme {
-  --color-dark-bg: #000000;
-  --color-dark-surface: #1f1f1f;
-  --color-dark-surface-2: #2d2d2d;
-  --color-accent-red: #B22222;
-  --color-accent-red-light: #DC2626;
-  --color-dark-gray: #374151;
+  --color-bg: #131211;
+  --color-surface: #1A1918;
+  --color-surface-2: #22201E;
+  --color-surface-3: #2E2B28;
+  --color-line: #2A2826;
+  --color-ink: #EDE9E3;
+  --color-ink-soft: #CFCAC2;
+  --color-muted: #9A958D;
+  --color-accent: #C4524A;
+  --color-accent-strong: #D86A62;
+  --color-on-accent: #FFF8F5;
+  --color-ok: #8FB39A;
 
   /* PIN eye: a quick blink every few seconds while open */
   --animate-blink: blink 4.5s ease-in-out infinite;
@@ -17,26 +24,24 @@
 }
 
 body {
-  background-color: var(--color-dark-bg);
-  color: white;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
   min-height: 100vh;
 }
 
-/* Custom scrollbar for dark theme */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #1f1f1f;
+  background: var(--color-surface);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #374151;
+  background: var(--color-surface-3);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4b5563;
+  background: var(--color-muted);
 }
-

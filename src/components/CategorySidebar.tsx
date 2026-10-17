@@ -57,9 +57,9 @@ export default function CategorySidebar({
   };
 
   return (
-    <div className="bg-dark-surface border-r border-dark-surface-2 h-full flex flex-col">
-      <div className="p-4 border-b border-dark-surface-2">
-        <h2 className="text-lg font-semibold text-white">Categories</h2>
+    <div className="bg-surface border-r border-line h-full flex flex-col">
+      <div className="p-4 border-b border-line">
+        <h2 className="text-lg font-semibold text-ink">Categories</h2>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -67,8 +67,8 @@ export default function CategorySidebar({
           onClick={() => onSelectCategory(null)}
           className={`w-full text-left px-4 py-3 text-sm transition-colors ${
             selectedCategoryId === null
-              ? 'bg-accent-red/20 text-accent-red-light border-l-2 border-accent-red'
-              : 'text-gray-300 hover:bg-dark-surface-2'
+              ? 'bg-accent/20 text-accent-strong border-l-2 border-accent'
+              : 'text-ink-soft hover:bg-surface-2'
           }`}
         >
           All Entries
@@ -80,28 +80,28 @@ export default function CategorySidebar({
               onClick={() => onSelectCategory(category.id)}
               className={`w-full text-left px-4 py-3 text-sm transition-colors flex items-center justify-between ${
                 selectedCategoryId === category.id
-                  ? 'bg-accent-red/20 text-accent-red-light border-l-2 border-accent-red'
-                  : 'text-gray-300 hover:bg-dark-surface-2'
+                  ? 'bg-accent/20 text-accent-strong border-l-2 border-accent'
+                  : 'text-ink-soft hover:bg-surface-2'
               }`}
             >
               <span className="truncate">
                 {category.icon && <span className="mr-2">{category.icon}</span>}
                 {category.name}
               </span>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-muted">
                 {category._count?.entries || 0}
               </span>
             </button>
 
             {isAdmin && (
               // Always visible on touch screens (no hover); revealed on hover from md up.
-              <div className="absolute right-8 top-1/2 -translate-y-1/2 flex md:hidden md:group-hover:flex md:group-focus-within:flex items-center gap-1 bg-dark-surface">
+              <div className="absolute right-8 top-1/2 -translate-y-1/2 flex md:hidden md:group-hover:flex md:group-focus-within:flex items-center gap-1 bg-surface">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onEditCategory?.(category);
                   }}
-                  className="p-1 text-gray-400 hover:text-white"
+                  className="p-1 text-muted hover:text-ink"
                   title="Category settings"
                   aria-label={`Settings for ${category.name}`}
                 >
@@ -114,7 +114,7 @@ export default function CategorySidebar({
                     e.stopPropagation();
                     handleDeleteCategory(category.id);
                   }}
-                  className="p-1 text-gray-400 hover:text-accent-red-light"
+                  className="p-1 text-muted hover:text-accent-strong"
                   title="Delete category"
                   aria-label={`Delete ${category.name}`}
                 >
@@ -129,7 +129,7 @@ export default function CategorySidebar({
       </div>
 
       {isAdmin && onCreateCategory && (
-        <div className="p-4 border-t border-dark-surface-2">
+        <div className="p-4 border-t border-line">
           <form onSubmit={handleCreateCategory} className="flex gap-2">
             <input
               type="text"
@@ -137,12 +137,12 @@ export default function CategorySidebar({
               onChange={(e) => setNewCategoryName(e.target.value)}
               placeholder="New category"
               aria-label="New category"
-              className="flex-1 min-w-0 px-3 py-2 bg-dark-bg border border-dark-surface-2 rounded text-white text-sm placeholder-gray-500 focus:outline-none focus:border-accent-red"
+              className="flex-1 min-w-0 px-3 py-2 bg-bg border border-line rounded text-ink text-sm placeholder-muted focus:outline-none focus:border-accent"
             />
             <button
               type="submit"
               disabled={loading || !newCategoryName.trim()}
-              className="px-3 py-2 bg-accent-red text-white rounded text-sm hover:bg-accent-red-light transition-colors disabled:opacity-50"
+              className="px-3 py-2 bg-accent text-on-accent rounded text-sm hover:bg-accent-strong transition-colors disabled:opacity-50"
             >
               Add
             </button>

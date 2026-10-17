@@ -66,18 +66,18 @@ export default function EntryForm({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-dark-surface border border-dark-surface-2 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-surface border border-line rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="p-6">
-          <h2 className="text-xl font-bold text-white mb-4">
+          <h2 className="text-xl font-bold text-ink mb-4">
             {initialData?.id ? 'Edit Entry' : 'New Entry'}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {numberedOnly ? (
-              <p className="text-sm text-gray-400">Entries in this category are numbered automatically (Entry #N).</p>
+              <p className="text-sm text-muted">Entries in this category are numbered automatically (Entry #N).</p>
             ) : (
               <div>
-                <label htmlFor="title" className="block text-sm font-medium text-gray-300 mb-1">
+                <label htmlFor="title" className="block text-sm font-medium text-ink-soft mb-1">
                   Title
                 </label>
                 <input
@@ -85,7 +85,7 @@ export default function EntryForm({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red"
+                  className="w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
                   placeholder="Entry title"
                   required
                 />
@@ -93,7 +93,7 @@ export default function EntryForm({
             )}
 
             <div>
-              <label htmlFor="content" className="block text-sm font-medium text-gray-300 mb-1">
+              <label htmlFor="content" className="block text-sm font-medium text-ink-soft mb-1">
                 Content
               </label>
               <textarea
@@ -101,7 +101,7 @@ export default function EntryForm({
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 rows={8}
-                className="w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red resize-y"
+                className="w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent resize-y"
                 placeholder="Write your journal entry..."
                 required
               />
@@ -109,14 +109,14 @@ export default function EntryForm({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="category" className="block text-sm font-medium text-gray-300 mb-1">
+                <label htmlFor="category" className="block text-sm font-medium text-ink-soft mb-1">
                   Category
                 </label>
                 <select
                   id="category"
                   value={categoryId || ''}
                   onChange={(e) => setCategoryId(e.target.value || null)}
-                  className="w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red"
+                  className="w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
                 >
                   <option value="">No Category</option>
                   {categories.map((cat) => (
@@ -128,7 +128,7 @@ export default function EntryForm({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-ink-soft mb-1">
                   Visibility
                 </label>
                 <div className="flex gap-4 mt-2">
@@ -139,9 +139,9 @@ export default function EntryForm({
                       value="PRIVATE"
                       checked={visibility === 'PRIVATE'}
                       onChange={() => setVisibility('PRIVATE')}
-                      className="text-accent-red focus:ring-accent-red"
+                      className="text-accent focus:ring-accent"
                     />
-                    <span className="text-gray-300">Private</span>
+                    <span className="text-ink-soft">Private</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -150,16 +150,16 @@ export default function EntryForm({
                       value="SHARED"
                       checked={visibility === 'SHARED'}
                       onChange={() => setVisibility('SHARED')}
-                      className="text-accent-red focus:ring-accent-red"
+                      className="text-accent focus:ring-accent"
                     />
-                    <span className="text-gray-300">Shared</span>
+                    <span className="text-ink-soft">Shared</span>
                   </label>
                 </div>
               </div>
             </div>
 
             <div>
-              <label htmlFor="entry-date" className="block text-sm font-medium text-gray-300 mb-1">
+              <label htmlFor="entry-date" className="block text-sm font-medium text-ink-soft mb-1">
                 Date
               </label>
               <input
@@ -168,7 +168,7 @@ export default function EntryForm({
                 value={date}
                 max={toLocalInput(new Date())}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-4 py-2 bg-dark-bg border border-dark-surface-2 rounded-lg text-white focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red [color-scheme:dark]"
+                className="w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent [color-scheme:dark]"
                 required
               />
             </div>
@@ -177,14 +177,14 @@ export default function EntryForm({
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-4 py-2 bg-dark-surface-2 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+                className="px-4 py-2 bg-surface-2 text-ink-soft rounded-lg hover:bg-surface-3 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-4 py-2 bg-accent-red text-white rounded-lg hover:bg-accent-red-light transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-accent text-on-accent rounded-lg hover:bg-accent-strong transition-colors disabled:opacity-50"
               >
                 {loading ? 'Saving...' : initialData?.id ? 'Update' : 'Create'}
               </button>

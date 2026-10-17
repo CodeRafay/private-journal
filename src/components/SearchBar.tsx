@@ -33,10 +33,10 @@ export default function SearchBar({ onSearch, placeholder = 'Search entries...' 
           value={query}
           onChange={handleChange}
           placeholder={placeholder}
-          className="w-full px-4 py-3 pl-10 bg-dark-surface border border-dark-surface-2 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-accent-red focus:ring-1 focus:ring-accent-red transition-colors"
+          className="w-full px-4 py-3 pl-10 bg-surface border border-line rounded-lg text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
         />
         <svg
-          className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+          className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
