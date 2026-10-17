@@ -228,6 +228,8 @@ SESSION_SECRET=<random 64-char hex>
 
 Use the **raw** hash lines here (no quotes, no `\` escapes).
 
+**Region:** `vercel.json` runs the server functions in `sin1` (Singapore), next to a Neon database in `ap-southeast-1`. If your database is elsewhere, change `regions` to the [Vercel region](https://vercel.com/docs/edge-network/regions) closest to it. Every database query crosses that distance, so a mismatch makes the app take seconds instead of milliseconds. `GET /api/health` reports the database latency (`dbMs`) so you can check.
+
 #### 3. Deploy
 Click "Deploy". The build runs `npm install`, whose `postinstall` step generates the Prisma client. Vercel then runs the `vercel-build` script, `prisma migrate deploy && next build`, so new database migrations are applied before the new code goes live. A local `npm run build` never touches the database.
 
