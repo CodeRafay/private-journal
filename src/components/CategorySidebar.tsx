@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import AppearanceMenu from '@/components/AppearanceMenu';
 
 interface Category {
   id: string;
@@ -149,6 +150,10 @@ export default function CategorySidebar({
           </form>
         </div>
       )}
+
+      <div className="p-2 border-t border-line">
+        <AppearanceMenu />
+      </div>
     </div>
   );
 }

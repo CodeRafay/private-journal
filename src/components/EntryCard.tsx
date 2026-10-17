@@ -48,7 +48,7 @@ export default function EntryCard({
   return (
     <div className={`bg-surface border border-line rounded-lg p-4 transition-all hover:border-accent/50 ${entry.completed ? 'opacity-60' : ''}`}>
       <div className="flex items-start justify-between mb-2">
-        <h3 className={`text-lg font-semibold text-ink ${entry.completed ? 'line-through' : ''}`}>
+        <h3 className={`font-writing text-[calc(1.125rem*var(--writing-scale))] font-semibold text-ink ${entry.completed ? 'line-through' : ''}`}>
           {onOpen ? (
             <button onClick={onOpen} className="text-left hover:text-accent-strong focus:outline-none focus-visible:underline">
               {displayTitle(entry)}
@@ -76,7 +76,7 @@ export default function EntryCard({
         </div>
       </div>
 
-      <p className="text-ink-soft text-sm mb-3 whitespace-pre-wrap line-clamp-4">
+      <p className="font-writing text-[calc(0.875rem*var(--writing-scale))] text-ink-soft mb-3 whitespace-pre-wrap line-clamp-4">
         {entry.content}
       </p>
 

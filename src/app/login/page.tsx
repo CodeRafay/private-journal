@@ -41,7 +41,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-ink">Raazdaan</h1>
-          <p lang="ur" dir="rtl" className="text-accent-strong text-lg mb-1">راز دان</p>
+          <p lang="ur" dir="rtl" className="font-urdu text-accent-strong text-lg leading-loose mb-1">راز دان</p>
           <p className="text-muted text-xs uppercase tracking-widest mb-4">Keeper of secrets</p>
           <p className="text-muted text-sm">Enter your PIN to continue</p>
         </div>

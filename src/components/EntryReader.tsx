@@ -116,10 +116,10 @@ export default function EntryReader({
               </time>
             )}
           </div>
-          <h2 id="reader-title" className="text-2xl sm:text-3xl font-bold text-ink mb-6">
+          <h2 id="reader-title" className="font-writing text-[calc(1.875rem*var(--writing-scale))] font-bold text-ink mb-6">
             {displayTitle(entry)}
           </h2>
-          <p className="text-ink-soft text-base leading-relaxed whitespace-pre-wrap">{entry.content}</p>
+          <p className="font-writing text-[calc(1.0625rem*var(--writing-scale))] text-ink-soft leading-relaxed whitespace-pre-wrap">{entry.content}</p>
         </div>
       </article>
 
