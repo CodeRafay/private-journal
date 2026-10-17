@@ -12,10 +12,12 @@
 - **🔍 Search Functionality**: Quickly find entries with built-in search
 - **🎨 Modern UI**: Clean, responsive interface built with Tailwind CSS
 - **🗂️ Categories**: Organize entries into categories, each with its own icon, title style (custom title, auto-numbered "Entry #N", or both), date display, and optional edit/delete locks for append-only diaries
-- **📖 Reading View**: Open any entry full-screen and step through newer/older entries with the arrow keys
+- **✍️ Read & Write in Place**: Click an entry to read it and edit it right there; changes save automatically
+- **🎨 Two Themes**: *Ink* (dark: sidebar, list, page) and *Paper* (aged paper with notebook tabs and a book layout); the layout changes with the theme
+- **🔤 Fonts**: Geist, Newsreader, Literata or JetBrains Mono for the whole app, or a soft handwriting font (Patrick Hand, Kalam, Caveat) for your entries; theme and font are remembered per device
 - **🗓️ Backdating**: Set an entry's date when writing about an earlier day
 - **📤 Markdown Export**: Download the whole journal as a single Markdown file (also a simple backup)
-- **📱 Mobile Friendly**: Category drawer, wrapping cards and paginated lists ("Load more") on small screens
+- **📱 Mobile Friendly**: List and entry each fill the screen on phones; paginated lists ("Load more")
 - **🔢 PIN Keypad Login**: Numeric keypad that also accepts typing, with a show/hide PIN toggle and a Lock button
 - **🔐 Secure**: bcrypt-hashed PINs, HMAC-signed 1-hour sliding session, auto-lock after 15 minutes idle, login lockout after repeated failed attempts
 
@@ -183,9 +185,13 @@ private-journal/
 │   │   ├── layout.tsx        # Root layout
 │   │   └── page.tsx          # Home page
 │   ├── components/           # React components
-│   │   ├── CategorySidebar.tsx # Category list and management
-│   │   ├── EntryCard.tsx    # Entry display component
-│   │   ├── EntryForm.tsx    # Entry creation/edit form
+│   │   ├── Journal.tsx      # The journal screen (both roles, both theme layouts)
+│   │   ├── EntryList.tsx    # Entry list
+│   │   ├── EntryPane.tsx    # Read/write entry view with autosave
+│   │   ├── CategorySidebar.tsx # Ink: category sidebar
+│   │   ├── CategoryTabs.tsx # Paper: notebook category tabs
+│   │   ├── CategoryForm.tsx # Category settings
+│   │   ├── AppearanceMenu.tsx # Theme and font picker
 │   │   ├── Keypad.tsx       # PIN keypad
 │   │   └── SearchBar.tsx    # Search functionality
 │   ├── lib/
@@ -335,7 +341,7 @@ Here are some ideas for extending the application:
 
 ### User Experience
 - [x] **Dark Theme**: Dark UI by default
-- [ ] **Theme Toggle**: Switch between light and dark themes
+- [x] **Theme Toggle**: Ink (dark) and Paper (light) themes
 - [ ] **Mobile App**: Build native mobile apps with React Native
 - [ ] **Offline Support**: PWA with offline capabilities
 - [ ] **Multi-language Support**: Internationalization (i18n)
