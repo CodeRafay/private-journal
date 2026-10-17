@@ -5,8 +5,8 @@ import { verifySession, signSession, needsRefresh, sessionCookieOptions, SESSION
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Allow public routes (login page, login/logout API)
-  if (pathname === '/login' || pathname === '/api/login' || pathname === '/api/logout') {
+  // Public routes: login page, login/logout API, health probe
+  if (pathname === '/login' || pathname === '/api/login' || pathname === '/api/logout' || pathname === '/api/health') {
     return NextResponse.next();
   }
 
