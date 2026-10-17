@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { logout } from '@/lib/auth';
 import { useIdleLock } from '@/lib/useIdleLock';
@@ -17,6 +17,9 @@ interface Category extends CategorySettings {
   id: string;
   _count?: { entries: number };
 }
+
+type Page = { entries: Entry[]; nextCursor: string | null; total: number };
+const keyOf = (categoryId: string | null, search: string) => `${categoryId ?? ''}|${search}`;
 
 /** The open entry. id null = unsaved draft; key remounts the pane per opened entry. */
 type Open = { id: string | null; key: number; entry: Entry | null };
@@ -39,6 +42,11 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  // First pages per category+search: switching back shows them at once, then refreshes in the background.
+  const cache = useRef(new Map<string, Page>());
+  // The filter on screen; responses for an older filter are ignored (fast switching).
+  const currentKey = useRef(keyOf(null, ''));
 
   // Never auto-lock over unsaved text (autosave clears `dirty` within a second).
   useIdleLock(!dirty && !editingCategory);
@@ -51,18 +59,22 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
       if (searchQuery) params.set('search', searchQuery);
       if (selectedCategoryId) params.set('category', selectedCategoryId);
       if (cursor) params.set('cursor', cursor);
+      const key = keyOf(selectedCategoryId, searchQuery);
 
       return fetch(`/api/entries?${params.toString()}`)
         .then((response) => (response.ok ? response.json() : null))
         .then((data) => {
-          if (!data) return [];
+          if (!data || key !== currentKey.current) return (data?.entries ?? []) as Entry[];
           setEntries((prev) => (cursor ? [...prev, ...data.entries] : data.entries));
           setNextCursor(data.nextCursor);
           if (data.total !== undefined) setTotal(data.total);
+          if (!cursor) cache.current.set(key, { entries: data.entries, nextCursor: data.nextCursor, total: data.total });
+          setRefreshing(false);
           return data.entries as Entry[];
         })
         .catch((error) => {
           console.error('Failed to fetch entries:', error);
+          setRefreshing(false);
           return [];
         });
     },
@@ -84,6 +96,22 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   useEffect(() => {
     fetchEntries().finally(() => setLoading(false));
   }, [fetchEntries]);
+
+  // Change the filter; fetchEntries' effect then loads it. A cached first page shows immediately.
+  const changeQuery = (categoryId: string | null, search: string) => {
+    const key = keyOf(categoryId, search);
+    if (key === currentKey.current) return;
+    currentKey.current = key;
+    const hit = cache.current.get(key);
+    if (hit) {
+      setEntries(hit.entries);
+      setNextCursor(hit.nextCursor);
+      setTotal(hit.total);
+    }
+    setRefreshing(!hit);
+    setSelectedCategoryId(categoryId);
+    setSearchQuery(search);
+  };
 
   const loadMore = () => {
     if (!nextCursor) return;
@@ -114,6 +142,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
 
   // ---- entry changes (from the pane) ----
   const handleSaved = (entry: Entry, created: boolean) => {
+    cache.current.clear(); // cached lists may now be out of date
     if (created) {
       setEntries((prev) => [entry, ...prev]);
       setTotal((t) => t + 1);
@@ -131,6 +160,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
     try {
       const response = await fetch(`/api/entries/${id}`, { method: 'DELETE' });
       if (!response.ok) return;
+      cache.current.clear();
       const idx = entries.findIndex((e) => e.id === id);
       const next = entries[idx + 1] ?? entries[idx - 1];
       setEntries((prev) => prev.filter((e) => e.id !== id));
@@ -179,7 +209,8 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
     try {
       const response = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
       if (response.ok) {
-        if (selectedCategoryId === id) setSelectedCategoryId(null);
+        if (selectedCategoryId === id) changeQuery(null, searchQuery);
+        cache.current.clear();
         setEditingCategory(null);
         fetchCategories();
         fetchEntries();
@@ -190,7 +221,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   };
 
   const selectCategory = (id: string | null) => {
-    setSelectedCategoryId(id);
+    changeQuery(id, searchQuery);
     setSidebarOpen(false);
   };
   const editCategory = (c: { id: string }) => setEditingCategory(categories.find((x) => x.id === c.id) ?? null);
@@ -302,9 +333,9 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
                 </button>
               )}
             </div>
-            <SearchBar onSearch={setSearchQuery} placeholder="Search entries..." />
+            <SearchBar onSearch={(q) => changeQuery(selectedCategoryId, q)} placeholder="Search entries..." />
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div aria-busy={refreshing} className={`flex-1 overflow-y-auto transition-opacity ${refreshing ? 'opacity-50' : ''}`}>
             <EntryList
               entries={entries}
               openId={open?.id ?? null}
