@@ -195,6 +195,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
         body: JSON.stringify(settings),
       });
       if (!response.ok) return (await response.json()).error ?? 'Failed to save category';
+      cache.current.clear(); // sharing a category changes its entries
       setEditingCategory(null);
       fetchCategories();
       fetchEntries();

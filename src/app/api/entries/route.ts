@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     if (!parsed.data) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
-    const { title = '', content, visibility = 'PRIVATE', categoryId = null, createdAt } = parsed.data;
+    const { title = '', content, visibility, categoryId = null, createdAt } = parsed.data;
 
     const category = categoryId ? await prisma.category.findUnique({ where: { id: categoryId } }) : null;
     if (categoryId && !category) {
@@ -82,7 +82,8 @@ export async function POST(request: Request) {
       data: {
         title,
         content: content!, // required when partial is false
-        visibility,
+        // New entries in a shared category start shared unless the client chose otherwise.
+        visibility: visibility ?? (category?.shared ? 'SHARED' : 'PRIVATE'),
         categoryId,
         createdAt,
         number: category && category.titleStyle !== 'CUSTOM_TITLE' ? await nextEntryNumber(category.id) : null,

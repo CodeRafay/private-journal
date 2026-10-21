@@ -9,6 +9,7 @@ export const entryCategorySelect = {
   showDate: true,
   allowEdit: true,
   allowDelete: true,
+  shared: true,
 } as const;
 
 /** Next auto-number in a category: highest existing number + 1 (gaps from deleted entries aren't refilled). */

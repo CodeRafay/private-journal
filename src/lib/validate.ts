@@ -10,6 +10,7 @@ export type CategoryInput = {
   showDate?: boolean;
   allowEdit?: boolean;
   allowDelete?: boolean;
+  shared?: boolean;
 };
 
 type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };
@@ -84,7 +85,7 @@ export function parseCategoryInput(body: unknown): Result<CategoryInput> {
     if (!TITLE_STYLES.includes(b.titleStyle as TitleStyle)) return { error: 'Invalid title style' };
     data.titleStyle = b.titleStyle as TitleStyle;
   }
-  for (const key of ['showDate', 'allowEdit', 'allowDelete'] as const) {
+  for (const key of ['showDate', 'allowEdit', 'allowDelete', 'shared'] as const) {
     if (b[key] === undefined) continue;
     if (typeof b[key] !== 'boolean') return { error: `${key} must be true or false` };
     data[key] = b[key];

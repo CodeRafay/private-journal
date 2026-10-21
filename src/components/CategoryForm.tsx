@@ -11,6 +11,7 @@ export interface CategorySettings {
   showDate: boolean;
   allowEdit: boolean;
   allowDelete: boolean;
+  shared: boolean;
 }
 
 interface CategoryFormProps {
@@ -50,10 +51,11 @@ export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete
     }
   };
 
-  const toggles: { key: 'showDate' | 'allowEdit' | 'allowDelete'; label: string }[] = [
+  const toggles: { key: 'showDate' | 'allowEdit' | 'allowDelete' | 'shared'; label: string }[] = [
     { key: 'showDate', label: 'Show entry dates' },
     { key: 'allowEdit', label: 'Allow editing entries' },
     { key: 'allowDelete', label: 'Allow deleting entries' },
+    { key: 'shared', label: 'Share all entries with the viewer' },
   ];
 
   return (
@@ -132,6 +134,11 @@ export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete
             ))}
             {!data.allowEdit && (
               <p className="text-xs text-muted">Locked entries can still be marked done and shared.</p>
+            )}
+            {data.shared !== initialData.shared && (
+              <p className="text-xs text-muted">
+                Saving makes every entry in this category {data.shared ? 'shared' : 'private'}, replacing their individual settings.
+              </p>
             )}
           </fieldset>
 

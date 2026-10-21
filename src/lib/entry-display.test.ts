@@ -9,6 +9,7 @@ const cat = (titleStyle: EntryCategory['titleStyle']): EntryCategory => ({
   showDate: true,
   allowEdit: true,
   allowDelete: true,
+  shared: false,
 });
 
 test('displayTitle follows the category title style', () => {

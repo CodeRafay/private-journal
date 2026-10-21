@@ -29,10 +29,20 @@ export async function PUT(request: Request, { params }: RouteParams) {
       return NextResponse.json({ error: 'Category name already exists' }, { status: 409 });
     }
 
-    const category = await prisma.category.update({
-      where: { id },
-      data,
-    });
+    const current = await prisma.category.findUnique({ where: { id }, select: { shared: true } });
+    if (!current) {
+      return NextResponse.json({ error: 'Category not found' }, { status: 404 });
+    }
+
+    // Flipping "shared" sets every entry in the category; entries can be toggled individually afterwards.
+    // Only on a real change, since the settings form resends the flag on every save.
+    const flip = data.shared !== undefined && data.shared !== current.shared;
+    const [category] = await prisma.$transaction([
+      prisma.category.update({ where: { id }, data }),
+      ...(flip
+        ? [prisma.entry.updateMany({ where: { categoryId: id }, data: { visibility: data.shared ? 'SHARED' : 'PRIVATE' } })]
+        : []),
+    ]);
 
     return NextResponse.json(category);
   } catch (error) {

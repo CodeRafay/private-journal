@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { entriesToMarkdown } from './export.ts';
 
-const diary = { id: 'd', name: 'Diary', icon: '📓', titleStyle: 'AUTO_NUMBER' as const, showDate: true, allowEdit: false, allowDelete: false };
+const diary = { id: 'd', name: 'Diary', icon: '📓', titleStyle: 'AUTO_NUMBER' as const, showDate: true, allowEdit: false, allowDelete: false, shared: false };
 const base = { visibility: 'PRIVATE' as const, completed: false, number: null };
 
 test('entriesToMarkdown groups by category, Uncategorized last, entries oldest first', () => {

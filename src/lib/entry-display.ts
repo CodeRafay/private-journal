@@ -9,6 +9,7 @@ export interface EntryCategory {
   showDate: boolean;
   allowEdit: boolean;
   allowDelete: boolean;
+  shared: boolean;
 }
 
 export interface Entry {

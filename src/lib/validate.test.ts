@@ -10,8 +10,8 @@ test('category: name is required and trimmed', () => {
 });
 
 test('category: optional settings are validated and only present keys returned', () => {
-  const r = parseCategoryInput({ name: 'Log', icon: ' 📓 ', titleStyle: 'AUTO_NUMBER', allowEdit: false });
-  assert.deepEqual(r.data, { name: 'Log', icon: '📓', titleStyle: 'AUTO_NUMBER', allowEdit: false });
+  const r = parseCategoryInput({ name: 'Log', icon: ' 📓 ', titleStyle: 'AUTO_NUMBER', allowEdit: false, shared: true });
+  assert.deepEqual(r.data, { name: 'Log', icon: '📓', titleStyle: 'AUTO_NUMBER', allowEdit: false, shared: true });
   assert.deepEqual(parseCategoryInput({ name: 'x', icon: '' }).data, { name: 'x', icon: null });
   assert.deepEqual(parseCategoryInput({ name: 'x', icon: null }).data, { name: 'x', icon: null });
 });
@@ -19,6 +19,7 @@ test('category: optional settings are validated and only present keys returned',
 test('category: bad settings are rejected', () => {
   assert.equal(parseCategoryInput({ name: 'x', titleStyle: 'NOPE' }).error, 'Invalid title style');
   assert.equal(parseCategoryInput({ name: 'x', showDate: 'yes' }).error, 'showDate must be true or false');
+  assert.equal(parseCategoryInput({ name: 'x', shared: 1 }).error, 'shared must be true or false');
   assert.equal(parseCategoryInput({ name: 'x', icon: 5 }).error, 'Invalid icon');
   assert.equal(parseCategoryInput({ name: 'x', icon: 'x'.repeat(17) }).error, 'Icon is too long');
 });

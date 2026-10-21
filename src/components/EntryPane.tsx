@@ -45,7 +45,8 @@ export default function EntryPane(props: EntryPaneProps) {
     date: toLocalInput(entry ? new Date(entry.createdAt) : new Date()),
   }));
   const [values, setValues] = useState(initial);
-  const [draft, setDraft] = useState({ categoryId: props.draftCategoryId, visibility: 'PRIVATE' as 'PRIVATE' | 'SHARED' });
+  // visibility null = follow the draft's category (a shared category shares new entries).
+  const [draft, setDraft] = useState({ categoryId: props.draftCategoryId, visibility: null as 'PRIVATE' | 'SHARED' | null });
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
   // Refs so saves fired from timers/cleanup always see the newest values and props.
@@ -93,7 +94,7 @@ export default function EntryPane(props: EntryPaneProps) {
     const changedDate = v.date !== s.date ? { createdAt: new Date(v.date).toISOString() } : {};
     const body = id
       ? { ...(v.title !== s.title && { title: v.title }), ...(v.content !== s.content && { content: v.content }), ...changedDate }
-      : { title: v.title, content: v.content, categoryId: d.categoryId, visibility: d.visibility, ...changedDate };
+      : { title: v.title, content: v.content, categoryId: d.categoryId, visibility: d.visibility ?? undefined, ...changedDate };
 
     inFlight.current = true;
     setStatus({ kind: 'saving' });
@@ -174,7 +175,7 @@ export default function EntryPane(props: EntryPaneProps) {
     }
   };
 
-  const visibility = entry?.visibility ?? draft.visibility;
+  const visibility = entry?.visibility ?? draft.visibility ?? (category?.shared ? 'SHARED' : 'PRIVATE');
   const showDate = category?.showDate !== false;
   const shownTitle = entry ? displayTitle({ ...entry, title: values.title }) : numberedOnly ? 'New numbered entry' : '';
   const statusText =
