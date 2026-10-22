@@ -50,7 +50,8 @@ const readSidebarCollapsed = () => {
 
 /**
  * The whole journal screen, shared by admin (read/write) and viewer (read-only, shared entries).
- * Layout follows the theme via CSS: Ink = sidebar | list | page; Paper = top bar, notebook tabs, then a book.
+ * Layout follows the theme via CSS: Ink = sidebar | list | page; Paper and Parchment = top bar, notebook tabs,
+ * then a book (a flat card in Paper, a torn burnt sheet in Parchment).
  */
 export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const router = useRouter();
@@ -351,7 +352,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
       </div>
 
       {/* List + page (in Paper: one book) */}
-      <div className="flex-1 min-h-0 flex paper:mx-2 sm:paper:mx-6 paper:mb-4 paper:rounded-lg paper:bg-surface paper:shadow-[0_18px_40px_-24px_rgba(70,45,15,0.55)]">
+      <div className="parchment flex-1 min-h-0 flex paper:mx-2 sm:paper:mx-6 paper:mb-4 paper:rounded-lg paper:bg-surface paper:shadow-[0_18px_40px_-24px_rgba(70,45,15,0.55)]">
         <section className={`${open ? 'hidden md:flex' : 'flex'} w-full md:w-80 lg:w-96 shrink-0 flex-col min-h-0 border-r border-line`}>
           <div className="flex flex-col gap-3 p-3 border-b border-line">
             <div className="flex items-center justify-between gap-2">
@@ -431,6 +432,15 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
         />
       )}
       {confirmDialog}
+
+      {/* Ragged outline for the Parchment theme's book (.parchment in globals.css): low-frequency noise gives
+          gentle waves, its higher octaves the fraying. scale 18 = edges move at most 9px. */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+        <filter id="parchment-edge" x="-3%" y="-3%" width="106%" height="106%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="11" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
     </div>
   );
 }

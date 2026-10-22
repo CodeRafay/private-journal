@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* paper:… classes apply only in the Paper theme (layout differs per theme, not just colours). */
-@custom-variant paper (&:where([data-theme="paper"], [data-theme="paper"] *));
+/* paper:… classes apply in the Paper and Parchment themes, which share a layout (layout differs per theme, not just
+   colours). */
+@custom-variant paper (&:where([data-theme="paper"], [data-theme="paper"] *, [data-theme="parchment"], [data-theme="parchment"] *));
 
 /* Semantic colour tokens. Ink (dark) is the default; other themes override these variables. */
 @theme {
@@ -39,8 +40,10 @@
   --writing-scale: 1;
 }
 
-/* Paper: aged paper, dark-brown ink, no lines (line is transparent, so every border disappears). */
-:root[data-theme="paper"] {
+/* Paper: aged paper, dark-brown ink, no lines (line is transparent, so every border disappears).
+   Parchment uses the same colours; only its book differs (below). */
+:root[data-theme="paper"],
+:root[data-theme="parchment"] {
   color-scheme: light;
   --app-font: var(--font-newsreader);
   --color-bg: #E2D2AF;
@@ -55,16 +58,71 @@
   --color-accent-strong: #233A58;
   --color-on-accent: #F3EAD6;
   --color-ok: #3D6B4A;
+
+  /* Textures shared by the background and the parchment page (inline SVG noise). */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .36 0 0 0 0 .14 .6 0 0 0 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
 }
 
 /* Grain (SVG noise), darker age at the edges and a faint warm stain — CSS only, no image files. */
-:root[data-theme="paper"] body {
+:root[data-theme="paper"] body,
+:root[data-theme="parchment"] body {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--paper-grain),
     radial-gradient(ellipse at 22% 18%, rgba(255, 244, 214, 0.55), transparent 55%),
     radial-gradient(ellipse at 80% 85%, rgba(150, 105, 50, 0.12), transparent 50%),
     radial-gradient(ellipse at center, transparent 55%, rgba(110, 75, 35, 0.28) 100%);
   background-attachment: fixed;
+}
+
+/* Parchment: the book (entry list + open entry) is one parchment sheet with a torn outline and a thin, uneven
+   burn, replacing Paper's flat book (its card background, corners and shadow are switched off here).
+   The sheet is drawn in ::before and roughened by the #parchment-edge SVG filter (rendered in Journal), so the
+   outline never distorts the text. It is inset 10px and the filter moves edges at most 9px, so it never pokes
+   outside the book's space.
+   Readability: text must clear inset + burn + 9px shift (49px; 39px on phones). The padding of --burn + 20px does
+   that even at the edge of a scrolling list. Muted and green text are darkened here so even the darkest mottle
+   patch keeps 4.5:1 contrast. */
+:root[data-theme="parchment"] .parchment {
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  --burn: 30px;
+  --scorch: rgba(48, 22, 7, 0.85), rgba(105, 55, 18, 0.5) calc(var(--burn) * 0.2),
+    rgba(150, 92, 38, 0.18) calc(var(--burn) * 0.5), transparent var(--burn);
+  --patch: rgba(80, 38, 10, 0.4);
+  --color-muted: #4E3F2C;
+  --color-ok: #27502F;
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--burn) + 20px);
+}
+:root[data-theme="parchment"] .parchment::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--paper-grain),
+    /* a few deeper scorches so the burn is uneven; each stays within --burn of its edge */
+    radial-gradient(ellipse 16% calc(var(--burn) * 0.75) at 27% 0, var(--patch), transparent),
+    radial-gradient(ellipse 12% calc(var(--burn) * 0.7) at 72% 100%, var(--patch), transparent),
+    radial-gradient(ellipse calc(var(--burn) * 0.75) 14% at 0 64%, var(--patch), transparent),
+    radial-gradient(ellipse calc(var(--burn) * 0.7) 10% at 100% 30%, var(--patch), transparent),
+    linear-gradient(to right, var(--scorch)),
+    linear-gradient(to left, var(--scorch)),
+    linear-gradient(to bottom, var(--scorch)),
+    linear-gradient(to top, var(--scorch)),
+    radial-gradient(ellipse at 50% 45%, rgba(246, 230, 192, 0.6), transparent 70%),
+    var(--paper-mottle),
+    #E2C690;
+  filter: url(#parchment-edge) drop-shadow(0 6px 12px rgba(60, 35, 10, 0.3));
+}
+@media (max-width: 640px) {
+  :root[data-theme="parchment"] .parchment {
+    --burn: 20px;
+  }
 }
 
 /* ---------- Fonts (after themes, so a chosen font wins over the theme default) ---------- */

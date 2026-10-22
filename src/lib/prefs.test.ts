@@ -6,6 +6,7 @@ test('parsePrefs keeps only known values', () => {
   assert.deepEqual(parsePrefs('{"theme":"paper","font":"kalam"}'), { theme: 'paper', font: 'kalam' });
   assert.deepEqual(parsePrefs('{"theme":"neon","font":"comic-sans"}'), {});
   assert.deepEqual(parsePrefs('{"theme":"ink"}'), { theme: 'ink' });
+  assert.deepEqual(parsePrefs('{"theme":"parchment"}'), { theme: 'parchment' });
 });
 
 test('parsePrefs survives garbage', () => {

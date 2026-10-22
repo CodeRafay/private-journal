@@ -2,7 +2,8 @@
 
 export const PREFS_KEY = 'raazdaan:prefs';
 
-export const THEMES = ['ink', 'paper'] as const;
+// parchment = Paper's layout and colours with the book drawn as a torn, burnt parchment sheet.
+export const THEMES = ['ink', 'paper', 'parchment'] as const;
 export type Theme = (typeof THEMES)[number];
 
 // kind 'app' fonts set the whole UI; 'hand' (handwriting) fonts only set the writing, for legibility.

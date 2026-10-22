@@ -6,6 +6,7 @@ import { FONTS, THEMES, savePrefs, type FontId, type Theme } from '@/lib/prefs';
 const THEME_LABELS: Record<Theme, { name: string; swatch: string; ink: string }> = {
   ink: { name: 'Ink', swatch: '#131211', ink: '#EDE9E3' },
   paper: { name: 'Paper', swatch: '#E2D2AF', ink: '#2E2418' },
+  parchment: { name: 'Parchment', swatch: 'radial-gradient(ellipse, #EBD3A0 45%, #8A5A2B)', ink: '#2E2418' },
 };
 
 // Theme + font picker. Choices apply instantly and are remembered on this device.
@@ -62,7 +63,7 @@ export default function AppearanceMenu({ placement = 'up' }: { placement?: 'up' 
         >
           <fieldset>
             <legend className="text-xs uppercase tracking-wider text-muted mb-2">Theme</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {THEMES.map((t) => (
                 <label
                   key={t}
