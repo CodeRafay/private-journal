@@ -200,7 +200,7 @@ export default function EntryPane(props: EntryPaneProps) {
         <span className="text-xs text-muted">{props.position}</span>
       </div>
 
-      <article className="flex-1 overflow-y-auto">
+      <article className="flex-1 overflow-y-auto page-fade">
         <div className="max-w-2xl mx-auto px-5 sm:px-8 py-8 flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {canEdit ? (

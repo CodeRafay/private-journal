@@ -99,3 +99,13 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-muted);
 }
+
+/* Entry page: text fades out at the top and bottom edges instead of being cut off, with no scrollbar.
+   The fade is no taller than the page's py-8 padding, so nothing is faded when scrolled to either end. */
+.page-fade {
+  mask-image: linear-gradient(to bottom, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  scrollbar-width: none;
+}
+.page-fade::-webkit-scrollbar {
+  display: none;
+}
