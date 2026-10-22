@@ -55,11 +55,15 @@ export default function CategoryForm({ initialData, isNew = false, onSubmit, onC
     }
   };
 
-  const toggles: { key: 'showDate' | 'allowEdit' | 'allowDelete' | 'shared'; label: string }[] = [
-    { key: 'showDate', label: 'Show entry dates' },
-    { key: 'allowEdit', label: 'Allow editing entries' },
-    { key: 'allowDelete', label: 'Allow deleting entries' },
-    { key: 'shared', label: 'Share all entries with the viewer' },
+  const toggles: { key: 'showDate' | 'allowEdit' | 'allowDelete' | 'shared'; label: string; hint: string }[] = [
+    { key: 'showDate', label: 'Show entry dates', hint: 'Show the date on each entry.' },
+    { key: 'allowEdit', label: 'Allow editing entries', hint: "Entries can be changed after they're written." },
+    { key: 'allowDelete', label: 'Allow deleting entries', hint: 'Entries can be deleted.' },
+    {
+      key: 'shared',
+      label: 'Share all entries with the viewer',
+      hint: 'The viewer PIN can read every entry here; you can still hide single entries.',
+    },
   ];
 
   return (
@@ -136,6 +140,7 @@ export default function CategoryForm({ initialData, isNew = false, onSubmit, onC
               id="category-title-style"
               value={data.titleStyle}
               onChange={(e) => set('titleStyle', e.target.value as TitleStyle)}
+              aria-describedby="category-title-style-hint"
               className={inputClass}
             >
               {Object.entries(TITLE_STYLE_LABELS).map(([value, label]) => (
@@ -144,19 +149,28 @@ export default function CategoryForm({ initialData, isNew = false, onSubmit, onC
                 </option>
               ))}
             </select>
+            <p id="category-title-style-hint" className="mt-1 text-xs text-muted">
+              How entries in this category are titled.
+            </p>
           </div>
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium text-ink-soft mb-1">Rules</legend>
-            {toggles.map(({ key, label }) => (
-              <label key={key} className="flex items-center gap-2 text-ink-soft cursor-pointer">
+            {toggles.map(({ key, label, hint }) => (
+              <label key={key} className="flex items-start gap-2 text-ink-soft cursor-pointer">
                 <input
                   type="checkbox"
                   checked={data[key]}
                   onChange={(e) => set(key, e.target.checked)}
-                  className="accent-accent"
+                  aria-describedby={`category-${key}-hint`}
+                  className="accent-accent mt-1"
                 />
-                {label}
+                <span>
+                  {label}
+                  <span id={`category-${key}-hint`} className="block text-xs text-muted">
+                    {hint}
+                  </span>
+                </span>
               </label>
             ))}
             {!data.allowEdit && (
