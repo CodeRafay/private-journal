@@ -95,6 +95,12 @@ export default function CategorySidebar({
     );
   }
 
+  // Selected = filled pill.
+  const item = (active: boolean) =>
+    `w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-between gap-2 ${
+      active ? 'bg-accent text-on-accent font-medium' : 'text-ink-soft hover:bg-surface-2'
+    }`;
+
   return (
     <div className="bg-surface border-r border-line h-full flex flex-col">
       <div className="px-4 pt-5 pb-3 flex items-center gap-2">
@@ -102,85 +108,97 @@ export default function CategorySidebar({
         <span lang="ur" dir="rtl" className="ml-auto font-urdu text-sm leading-loose text-accent-strong">راز دان</span>
         {toggle}
       </div>
-      <div className="pl-4 pr-2 pb-1 flex items-center justify-between">
-        <h2 className="text-xs uppercase tracking-wider text-muted">Categories</h2>
-        {isAdmin && onCreateCategory && (
-          <button
-            type="button"
-            onClick={onCreateCategory}
-            aria-label="New category"
-            title="New category"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-2"
-          >
-            +
-          </button>
-        )}
-      </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto px-2 pb-2">
         <button
+          type="button"
           onClick={() => onSelectCategory(null)}
-          className={`w-full text-left px-4 py-3 text-sm transition-colors ${
-            selectedCategoryId === null
-              ? 'bg-accent/20 text-accent-strong border-l-2 border-accent'
-              : 'text-ink-soft hover:bg-surface-2'
-          }`}
+          aria-current={selectedCategoryId === null ? 'page' : undefined}
+          className={item(selectedCategoryId === null)}
         >
           All Entries
         </button>
 
-        {categories.map((category) => (
-          <div key={category.id} className="relative group">
+        <div className="mt-3 pl-3 pb-1 flex items-center justify-between">
+          <h2 className="text-xs uppercase tracking-wider text-muted">Categories</h2>
+          {isAdmin && onCreateCategory && (
             <button
-              onClick={() => onSelectCategory(category.id)}
-              className={`w-full text-left px-4 py-3 text-sm transition-colors flex items-center justify-between ${
-                selectedCategoryId === category.id
-                  ? 'bg-accent/20 text-accent-strong border-l-2 border-accent'
-                  : 'text-ink-soft hover:bg-surface-2'
-              }`}
+              type="button"
+              onClick={onCreateCategory}
+              aria-label="New category"
+              title="New category"
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-2"
             >
-              <span className="truncate">
-                {category.icon && <span className="mr-2">{category.icon}</span>}
-                {category.name}
-              </span>
-              <span className="text-xs text-muted">
-                {category._count?.entries || 0}
-              </span>
+              +
             </button>
+          )}
+        </div>
 
-            {isAdmin && (
-              // Always visible on touch screens (no hover); revealed on hover from md up.
-              <div className="absolute right-8 top-1/2 -translate-y-1/2 flex md:hidden md:group-hover:flex md:group-focus-within:flex items-center gap-1 bg-surface">
+        {/* Indented under the heading with a guide line */}
+        <ul className="ml-4 pl-2 border-l border-line space-y-0.5">
+          {categories.length === 0 && (
+            <li className="px-3 py-2 text-xs text-muted">
+              {isAdmin && onCreateCategory ? 'No categories yet. Click + to create one.' : 'No categories yet.'}
+            </li>
+          )}
+          {categories.map((category) => {
+            const active = selectedCategoryId === category.id;
+            return (
+              <li key={category.id} className="relative group">
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEditCategory?.(category);
-                  }}
-                  className="p-1 text-muted hover:text-ink"
-                  title="Category settings"
-                  aria-label={`Settings for ${category.name}`}
+                  type="button"
+                  onClick={() => onSelectCategory(category.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={item(active)}
                 >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
+                  <span className="truncate">
+                    {category.icon && <span className="mr-2">{category.icon}</span>}
+                    {category.name}
+                  </span>
+                  <span className={`text-xs ${active ? 'text-on-accent/80' : 'text-muted'}`}>
+                    {category._count?.entries || 0}
+                  </span>
                 </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteCategory?.(category.id); // asks for confirmation itself
-                  }}
-                  className="p-1 text-muted hover:text-accent-strong"
-                  title="Delete category"
-                  aria-label={`Delete ${category.name}`}
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
+
+                {isAdmin && (
+                  // Always visible on touch screens (no hover); revealed on hover from md up.
+                  <div
+                    className={`absolute right-7 top-1/2 -translate-y-1/2 flex md:hidden md:group-hover:flex md:group-focus-within:flex items-center gap-1 rounded ${
+                      active ? 'bg-accent' : 'bg-surface-2'
+                    }`}
+                  >
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEditCategory?.(category);
+                      }}
+                      className={`p-1 ${active ? 'text-on-accent/80 hover:text-on-accent' : 'text-muted hover:text-ink'}`}
+                      title="Category settings"
+                      aria-label={`Settings for ${category.name}`}
+                    >
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteCategory?.(category.id); // asks for confirmation itself
+                      }}
+                      className={`p-1 ${active ? 'text-on-accent/80 hover:text-on-accent' : 'text-muted hover:text-accent-strong'}`}
+                      title="Delete category"
+                      aria-label={`Delete ${category.name}`}
+                    >
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       <div className="p-2 border-t border-line flex flex-col">
