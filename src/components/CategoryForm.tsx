@@ -31,6 +31,8 @@ const TITLE_STYLE_LABELS: Record<TitleStyle, string> = {
   CUSTOM_AND_AUTO: '#N + custom title',
 };
 
+const ICON_PRESETS = ['📓', '📔', '📖', '✍️', '💭', '🌙', '☀️', '🌱', '❤️', '🎯', '💡', '🎵', '✈️', '🏠', '💼', '🔒'];
+
 const inputClass =
   'w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
 
@@ -75,33 +77,55 @@ export default function CategoryForm({ initialData, isNew = false, onSubmit, onC
 
           {error && <p className="text-accent-strong text-sm">{error}</p>}
 
-          <div className="grid grid-cols-[1fr_6rem] gap-3">
-            <div>
-              <label htmlFor="category-name" className="block text-sm font-medium text-ink-soft mb-1">
-                Name
-              </label>
-              <input
-                id="category-name"
-                value={data.name}
-                onChange={(e) => set('name', e.target.value)}
-                className={inputClass}
-                autoFocus={isNew}
-                required
-              />
+          <div>
+            <label htmlFor="category-name" className="block text-sm font-medium text-ink-soft mb-1">
+              Name
+            </label>
+            <input
+              id="category-name"
+              value={data.name}
+              onChange={(e) => set('name', e.target.value)}
+              className={inputClass}
+              autoFocus={isNew}
+              required
+            />
+          </div>
+
+          <div>
+            <span id="category-icon-label" className="block text-sm font-medium text-ink-soft mb-1">
+              Icon
+            </span>
+            <div role="radiogroup" aria-labelledby="category-icon-label" className="grid grid-cols-8 gap-1.5">
+              {ICON_PRESETS.map((icon) => {
+                const selected = data.icon === icon;
+                return (
+                  <button
+                    key={icon}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={icon}
+                    // Clicking the chosen icon again clears it.
+                    onClick={() => set('icon', selected ? null : icon)}
+                    className={`aspect-square flex items-center justify-center text-lg rounded-lg border-2 transition-colors ${
+                      selected ? 'border-accent bg-accent/15' : 'border-line hover:border-accent/50'
+                    }`}
+                  >
+                    {icon}
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <label htmlFor="category-icon" className="block text-sm font-medium text-ink-soft mb-1">
-                Icon
-              </label>
+            <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+              Custom
               <input
-                id="category-icon"
                 value={data.icon ?? ''}
                 onChange={(e) => set('icon', e.target.value)}
                 maxLength={16}
-                placeholder="📓"
-                className={`${inputClass} text-center`}
+                placeholder="any emoji"
+                className={`${inputClass} w-28! py-1! text-center`}
               />
-            </div>
+            </label>
           </div>
 
           <div>
