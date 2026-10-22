@@ -49,8 +49,7 @@ export default function CategorySidebar({
   };
 
   const handleDeleteCategory = async (id: string) => {
-    if (!onDeleteCategory) return;
-    if (!confirm('Are you sure you want to delete this category? Entries will become uncategorized.')) return;
+    if (!onDeleteCategory) return; // asks for confirmation itself
 
     setLoading(true);
     try {

@@ -12,6 +12,7 @@ import CategoryForm, { type CategorySettings } from '@/components/CategoryForm';
 import AppearanceMenu from '@/components/AppearanceMenu';
 import EntryList from '@/components/EntryList';
 import EntryPane from '@/components/EntryPane';
+import { useConfirm } from '@/components/ConfirmDialog';
 
 interface Category extends CategorySettings {
   id: string;
@@ -43,6 +44,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [dirty, setDirty] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [ask, confirmDialog] = useConfirm();
   // First pages per category+search: switching back shows them at once, then refreshes in the background.
   const cache = useRef(new Map<string, Page>());
   // The filter on screen; responses for an older filter are ignored (fast switching).
@@ -156,7 +158,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   };
 
   const handleDeleteEntry = async (id: string) => {
-    if (!confirm('Delete this entry? This cannot be undone.')) return;
+    if (!(await ask('Delete this entry? This cannot be undone.'))) return;
     try {
       const response = await fetch(`/api/entries/${id}`, { method: 'DELETE' });
       if (!response.ok) return;
@@ -207,6 +209,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   };
 
   const handleDeleteCategory = async (id: string) => {
+    if (!(await ask('Delete this category? Its entries become uncategorized.'))) return;
     try {
       const response = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
       if (response.ok) {
@@ -387,11 +390,10 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
           initialData={editingCategory}
           onSubmit={(settings) => handleSaveCategory(editingCategory.id, settings)}
           onCancel={() => setEditingCategory(null)}
-          onDelete={() =>
-            confirm('Delete this category? Its entries become uncategorized.') && handleDeleteCategory(editingCategory.id)
-          }
+          onDelete={() => handleDeleteCategory(editingCategory.id)}
         />
       )}
+      {confirmDialog}
     </div>
   );
 }
