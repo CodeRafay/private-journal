@@ -27,6 +27,7 @@ type Values = { title: string; content: string; date: string };
 type Status = { kind: 'idle' | 'saving' | 'saved' | 'error' | 'hint'; text?: string };
 
 const SAVE_DELAY_MS = 1000;
+const SWIPE_MIN_PX = 70;
 
 // <input type="datetime-local"> wants local time as "YYYY-MM-DDTHH:mm".
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -175,6 +176,25 @@ export default function EntryPane(props: EntryPaneProps) {
     }
   };
 
+  // Touch screens: swipe left = Older, right = Newer, like the buttons below. Only clearly horizontal swipes count, so
+  // scrolling never switches entries; switching saves pending text like any other switch (unmount).
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    const pickers = (e.target as Element).closest('input, select'); // date/category pickers
+    swipeStart.current = entry && e.touches.length === 1 && !pickers ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    if (dx < 0 && props.canOlder) props.onOlder();
+    if (dx > 0 && props.canNewer) props.onNewer();
+  };
+
   const visibility = entry?.visibility ?? draft.visibility ?? (category?.shared ? 'SHARED' : 'PRIVATE');
   const showDate = category?.showDate !== false;
   const shownTitle = entry ? displayTitle({ ...entry, title: values.title }) : numberedOnly ? 'New numbered entry' : '';
@@ -200,7 +220,7 @@ export default function EntryPane(props: EntryPaneProps) {
         <span className="text-xs text-muted">{props.position}</span>
       </div>
 
-      <article className="flex-1 overflow-y-auto page-fade">
+      <article className="flex-1 overflow-y-auto page-fade" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="max-w-2xl mx-auto px-5 sm:px-8 py-8 flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {canEdit ? (
