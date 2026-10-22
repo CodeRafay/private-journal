@@ -19,6 +19,17 @@ interface Category extends CategorySettings {
   _count?: { entries: number };
 }
 
+// A new category starts with the database defaults.
+const NEW_CATEGORY: CategorySettings = {
+  name: '',
+  icon: null,
+  titleStyle: 'CUSTOM_TITLE',
+  showDate: true,
+  allowEdit: true,
+  allowDelete: true,
+  shared: false,
+};
+
 type Page = { entries: Entry[]; nextCursor: string | null; total: number };
 const keyOf = (categoryId: string | null, search: string) => `${categoryId ?? ''}|${search}`;
 
@@ -52,7 +63,8 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const [total, setTotal] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  // The category create/settings modal; id null = creating.
+  const [categoryForm, setCategoryForm] = useState<{ id: string | null; data: CategorySettings } | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
   const [dirty, setDirty] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -66,7 +78,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const currentKey = useRef(keyOf(null, ''));
 
   // Never auto-lock over unsaved text (autosave clears `dirty` within a second).
-  useIdleLock(!dirty && !editingCategory);
+  useIdleLock(!dirty && !categoryForm);
 
   // setState only in .then callbacks: react-hooks/set-state-in-effect rejects it when the call chain is synchronous.
   // Without a cursor this reloads the first page. Resolves to the page's entries.
@@ -200,29 +212,17 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   };
 
   // ---- categories (admin) ----
-  const handleCreateCategory = async (name: string) => {
+  // id null = create.
+  const handleSaveCategory = async (id: string | null, settings: CategorySettings): Promise<string | null> => {
     try {
-      const response = await fetch('/api/categories', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name }),
-      });
-      if (response.ok) fetchCategories();
-    } catch (error) {
-      console.error('Failed to create category:', error);
-    }
-  };
-
-  const handleSaveCategory = async (id: string, settings: CategorySettings): Promise<string | null> => {
-    try {
-      const response = await fetch(`/api/categories/${id}`, {
-        method: 'PUT',
+      const response = await fetch(id ? `/api/categories/${id}` : '/api/categories', {
+        method: id ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings),
       });
       if (!response.ok) return (await response.json()).error ?? 'Failed to save category';
       cache.current.clear(); // sharing a category changes its entries
-      setEditingCategory(null);
+      setCategoryForm(null);
       fetchCategories();
       fetchEntries();
       return null;
@@ -239,7 +239,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
       if (response.ok) {
         if (selectedCategoryId === id) changeQuery(null, searchQuery);
         cache.current.clear();
-        setEditingCategory(null);
+        setCategoryForm(null);
         fetchCategories();
         fetchEntries();
       }
@@ -252,7 +252,11 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
     changeQuery(id, searchQuery);
     setSidebarOpen(false);
   };
-  const editCategory = (c: { id: string }) => setEditingCategory(categories.find((x) => x.id === c.id) ?? null);
+  const editCategory = (c: { id: string }) => {
+    const data = categories.find((x) => x.id === c.id);
+    if (data) setCategoryForm({ id: data.id, data });
+  };
+  const newCategory = () => setCategoryForm({ id: null, data: NEW_CATEGORY });
 
   // ---- navigation in the pane ----
   const idx = open?.id ? entries.findIndex((e) => e.id === open.id) : -1;
@@ -277,7 +281,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
       categories={categories}
       selectedCategoryId={selectedCategoryId}
       onSelectCategory={selectCategory}
-      onCreateCategory={isAdmin ? handleCreateCategory : undefined}
+      onCreateCategory={isAdmin ? newCategory : undefined}
       onEditCategory={isAdmin ? editCategory : undefined}
       onDeleteCategory={isAdmin ? handleDeleteCategory : undefined}
       isAdmin={isAdmin}
@@ -341,7 +345,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
           categories={categories}
           selectedCategoryId={selectedCategoryId}
           onSelectCategory={selectCategory}
-          onCreateCategory={isAdmin ? handleCreateCategory : undefined}
+          onCreateCategory={isAdmin ? newCategory : undefined}
           onEditCategory={isAdmin ? editCategory : undefined}
         />
       </div>
@@ -417,12 +421,13 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
         </main>
       </div>
 
-      {editingCategory && (
+      {categoryForm && (
         <CategoryForm
-          initialData={editingCategory}
-          onSubmit={(settings) => handleSaveCategory(editingCategory.id, settings)}
-          onCancel={() => setEditingCategory(null)}
-          onDelete={() => handleDeleteCategory(editingCategory.id)}
+          initialData={categoryForm.data}
+          isNew={categoryForm.id === null}
+          onSubmit={(settings) => handleSaveCategory(categoryForm.id, settings)}
+          onCancel={() => setCategoryForm(null)}
+          onDelete={categoryForm.id ? () => handleDeleteCategory(categoryForm.id!) : undefined}
         />
       )}
       {confirmDialog}

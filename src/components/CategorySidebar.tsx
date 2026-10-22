@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import AppearanceMenu from '@/components/AppearanceMenu';
 
 interface Category {
@@ -14,7 +13,8 @@ interface CategorySidebarProps {
   categories: Category[];
   selectedCategoryId: string | null;
   onSelectCategory: (categoryId: string | null) => void;
-  onCreateCategory?: (name: string) => Promise<void>;
+  /** Opens the new-category dialog. */
+  onCreateCategory?: () => void;
   onEditCategory?: (category: Category) => void;
   onDeleteCategory?: (id: string) => Promise<void>;
   isAdmin?: boolean;
@@ -40,33 +40,6 @@ export default function CategorySidebar({
   onToggleCollapsed,
   onLock,
 }: CategorySidebarProps) {
-  const [newCategoryName, setNewCategoryName] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const handleCreateCategory = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCategoryName.trim() || !onCreateCategory) return;
-
-    setLoading(true);
-    try {
-      await onCreateCategory(newCategoryName.trim());
-      setNewCategoryName('');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDeleteCategory = async (id: string) => {
-    if (!onDeleteCategory) return; // asks for confirmation itself
-
-    setLoading(true);
-    try {
-      await onDeleteCategory(id);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const toggle = onToggleCollapsed && (
     <button
       type="button"
@@ -129,7 +102,20 @@ export default function CategorySidebar({
         <span lang="ur" dir="rtl" className="ml-auto font-urdu text-sm leading-loose text-accent-strong">راز دان</span>
         {toggle}
       </div>
-      <h2 className="px-4 pb-1 text-xs uppercase tracking-wider text-muted">Categories</h2>
+      <div className="pl-4 pr-2 pb-1 flex items-center justify-between">
+        <h2 className="text-xs uppercase tracking-wider text-muted">Categories</h2>
+        {isAdmin && onCreateCategory && (
+          <button
+            type="button"
+            onClick={onCreateCategory}
+            aria-label="New category"
+            title="New category"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-2"
+          >
+            +
+          </button>
+        )}
+      </div>
 
       <div className="flex-1 overflow-y-auto">
         <button
@@ -181,7 +167,7 @@ export default function CategorySidebar({
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleDeleteCategory(category.id);
+                    onDeleteCategory?.(category.id); // asks for confirmation itself
                   }}
                   className="p-1 text-muted hover:text-accent-strong"
                   title="Delete category"
@@ -196,28 +182,6 @@ export default function CategorySidebar({
           </div>
         ))}
       </div>
-
-      {isAdmin && onCreateCategory && (
-        <div className="p-4 border-t border-line">
-          <form onSubmit={handleCreateCategory} className="flex gap-2">
-            <input
-              type="text"
-              value={newCategoryName}
-              onChange={(e) => setNewCategoryName(e.target.value)}
-              placeholder="New category"
-              aria-label="New category"
-              className="flex-1 min-w-0 px-3 py-2 bg-bg border border-line rounded text-ink text-sm placeholder-muted focus:outline-none focus:border-accent"
-            />
-            <button
-              type="submit"
-              disabled={loading || !newCategoryName.trim()}
-              className="px-3 py-2 bg-accent text-on-accent rounded text-sm hover:bg-accent-strong transition-colors disabled:opacity-50"
-            >
-              Add
-            </button>
-          </form>
-        </div>
-      )}
 
       <div className="p-2 border-t border-line flex flex-col">
         {footer}

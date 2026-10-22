@@ -16,6 +16,8 @@ export interface CategorySettings {
 
 interface CategoryFormProps {
   initialData: CategorySettings;
+  /** Creating a category rather than editing one. */
+  isNew?: boolean;
   /** Resolves to an error message to show, or null on success. */
   onSubmit: (data: CategorySettings) => Promise<string | null>;
   onCancel: () => void;
@@ -32,8 +34,8 @@ const TITLE_STYLE_LABELS: Record<TitleStyle, string> = {
 const inputClass =
   'w-full px-4 py-2 bg-bg border border-line rounded-lg text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
 
-// Settings modal for one category. Initial values only: the parent unmounts it on close.
-export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete }: CategoryFormProps) {
+// Create/settings modal for one category. Initial values only: the parent unmounts it on close.
+export default function CategoryForm({ initialData, isNew = false, onSubmit, onCancel, onDelete }: CategoryFormProps) {
   const [data, setData] = useState(initialData);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -68,7 +70,7 @@ export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete
       >
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <h2 id="category-form-title" className="text-xl font-bold text-ink">
-            Category settings
+            {isNew ? 'New category' : 'Category settings'}
           </h2>
 
           {error && <p className="text-accent-strong text-sm">{error}</p>}
@@ -83,6 +85,7 @@ export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete
                 value={data.name}
                 onChange={(e) => set('name', e.target.value)}
                 className={inputClass}
+                autoFocus={isNew}
                 required
               />
             </div>
@@ -135,7 +138,7 @@ export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete
             {!data.allowEdit && (
               <p className="text-xs text-muted">Locked entries can still be marked done and shared.</p>
             )}
-            {data.shared !== initialData.shared && (
+            {!isNew && data.shared !== initialData.shared && (
               <p className="text-xs text-muted">
                 Saving makes every entry in this category {data.shared ? 'shared' : 'private'}, replacing their individual settings.
               </p>
@@ -164,7 +167,7 @@ export default function CategoryForm({ initialData, onSubmit, onCancel, onDelete
               disabled={loading}
               className="px-4 py-2 bg-accent text-on-accent rounded-lg hover:bg-accent-strong transition-colors disabled:opacity-50"
             >
-              {loading ? 'Saving...' : 'Save'}
+              {isNew ? (loading ? 'Creating...' : 'Create') : loading ? 'Saving...' : 'Save'}
             </button>
           </div>
         </form>
