@@ -20,6 +20,11 @@ interface CategorySidebarProps {
   isAdmin?: boolean;
   /** Extra actions shown above Appearance (Export, Lock). */
   footer?: React.ReactNode;
+  /** Icon-only rail. The toggle button shows only when onToggleCollapsed is given. */
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
+  /** The rail's only footer action; expand for Export and Appearance. */
+  onLock?: () => void;
 }
 
 export default function CategorySidebar({
@@ -31,6 +36,9 @@ export default function CategorySidebar({
   onDeleteCategory,
   isAdmin = false,
   footer,
+  collapsed = false,
+  onToggleCollapsed,
+  onLock,
 }: CategorySidebarProps) {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,11 +67,67 @@ export default function CategorySidebar({
     }
   };
 
+  const toggle = onToggleCollapsed && (
+    <button
+      type="button"
+      onClick={onToggleCollapsed}
+      aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      aria-expanded={!collapsed}
+      title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-2"
+    >
+      {collapsed ? '»' : '«'}
+    </button>
+  );
+
+  if (collapsed) {
+    const railItem = (active: boolean) =>
+      `w-10 h-10 shrink-0 flex items-center justify-center rounded-lg transition-colors ${
+        active ? 'bg-accent/20 text-accent-strong' : 'text-ink-soft hover:bg-surface-2'
+      }`;
+    return (
+      <nav aria-label="Categories" className="bg-surface border-r border-line h-full flex flex-col items-center gap-1 py-4">
+        {toggle}
+        <div className="flex-1 w-full overflow-y-auto [scrollbar-width:none] flex flex-col items-center gap-1 pt-2">
+          <button
+            type="button"
+            onClick={() => onSelectCategory(null)}
+            aria-label="All Entries"
+            aria-current={selectedCategoryId === null ? 'page' : undefined}
+            title="All Entries"
+            className={railItem(selectedCategoryId === null)}
+          >
+            📚
+          </button>
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => onSelectCategory(category.id)}
+              aria-label={category.name}
+              aria-current={selectedCategoryId === category.id ? 'page' : undefined}
+              title={category.name}
+              className={railItem(selectedCategoryId === category.id)}
+            >
+              {category.icon || category.name.charAt(0).toUpperCase()}
+            </button>
+          ))}
+        </div>
+        {onLock && (
+          <button type="button" onClick={onLock} aria-label="Lock" title="Lock" className={railItem(false)}>
+            🔒
+          </button>
+        )}
+      </nav>
+    );
+  }
+
   return (
     <div className="bg-surface border-r border-line h-full flex flex-col">
-      <div className="px-4 pt-5 pb-3 flex items-baseline justify-between gap-2">
+      <div className="px-4 pt-5 pb-3 flex items-center gap-2">
         <span className="text-lg font-semibold text-ink">Raazdaan</span>
-        <span lang="ur" dir="rtl" className="font-urdu text-sm leading-loose text-accent-strong">راز دان</span>
+        <span lang="ur" dir="rtl" className="ml-auto font-urdu text-sm leading-loose text-accent-strong">راز دان</span>
+        {toggle}
       </div>
       <h2 className="px-4 pb-1 text-xs uppercase tracking-wider text-muted">Categories</h2>
 

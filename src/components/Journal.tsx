@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { logout } from '@/lib/auth';
 import { useIdleLock } from '@/lib/useIdleLock';
@@ -25,6 +25,18 @@ const keyOf = (categoryId: string | null, search: string) => `${categoryId ?? ''
 /** The open entry. id null = unsaved draft; key remounts the pane per opened entry. */
 type Open = { id: string | null; key: number; entry: Entry | null };
 
+// Desktop sidebar collapsed or not, remembered per device. Read via useSyncExternalStore so the server render
+// (always expanded) hydrates without a mismatch; there is nothing to subscribe to.
+const SIDEBAR_KEY = 'raazdaan:sidebar';
+const noSubscribe = () => () => {};
+const readSidebarCollapsed = () => {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === 'collapsed';
+  } catch {
+    return false;
+  }
+};
+
 /**
  * The whole journal screen, shared by admin (read/write) and viewer (read-only, shared entries).
  * Layout follows the theme via CSS: Ink = sidebar | list | page; Paper = top bar, notebook tabs, then a book.
@@ -45,6 +57,9 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const [dirty, setDirty] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [ask, confirmDialog] = useConfirm();
+  const storedCollapsed = useSyncExternalStore(noSubscribe, readSidebarCollapsed, () => false);
+  const [collapsedChoice, setCollapsedChoice] = useState<boolean | null>(null);
+  const collapsed = collapsedChoice ?? storedCollapsed;
   // First pages per category+search: switching back shows them at once, then refreshes in the background.
   const cache = useRef(new Map<string, Page>());
   // The filter on screen; responses for an older filter are ignored (fast switching).
@@ -132,6 +147,15 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const closePane = () => {
     setDirty(false);
     setOpen(null);
+  };
+
+  const toggleSidebar = () => {
+    setCollapsedChoice(!collapsed);
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? 'open' : 'collapsed');
+    } catch {
+      // storage blocked (private mode): the choice still applies for this visit
+    }
   };
 
   const handleLock = async () => {
@@ -244,8 +268,12 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   const heading = selectedCategoryId ? categories.find((c) => c.id === selectedCategoryId)?.name ?? 'Entries' : 'All entries';
   const button = 'px-3 py-2 rounded-lg text-sm transition-colors';
 
-  const sidebar = (
+  // desktop: the Ink column, which can collapse to a rail; otherwise the phone drawer (always full width).
+  const sidebar = (desktop: boolean) => (
     <CategorySidebar
+      collapsed={desktop && collapsed}
+      onToggleCollapsed={desktop ? toggleSidebar : undefined}
+      onLock={handleLock}
       categories={categories}
       selectedCategoryId={selectedCategoryId}
       onSelectCategory={selectCategory}
@@ -271,11 +299,15 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="h-dvh flex paper:flex-col bg-bg text-ink overflow-hidden">
       {/* Ink: sidebar column (drawer on phones) */}
-      <aside className="hidden md:flex paper:hidden! w-60 shrink-0 flex-col">{sidebar}</aside>
+      <aside
+        className={`hidden md:flex paper:hidden! ${collapsed ? 'w-16' : 'w-60'} shrink-0 flex-col overflow-hidden transition-[width] duration-200`}
+      >
+        {sidebar(true)}
+      </aside>
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 md:hidden paper:hidden" role="dialog" aria-modal="true" aria-label="Categories">
           <div className="absolute inset-0 bg-black/60" onClick={() => setSidebarOpen(false)} />
-          <div className="relative w-64 max-w-[80vw] h-full">{sidebar}</div>
+          <div className="relative w-64 max-w-[80vw] h-full">{sidebar(false)}</div>
         </div>
       )}
 
