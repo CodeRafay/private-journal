@@ -13,7 +13,7 @@
 - **🎨 Modern UI**: Clean, responsive interface built with Tailwind CSS
 - **🗂️ Categories**: Organize entries into categories, each with its own icon, title style (custom title, auto-numbered "Entry #N", or both), date display, and optional edit/delete locks for append-only diaries
 - **✍️ Read & Write in Place**: Click an entry to read it and edit it right there; changes save automatically
-- **🎨 Two Themes**: *Ink* (dark: sidebar, list, page) and *Paper* (aged paper with notebook tabs and a book layout); the layout changes with the theme
+- **🎨 Three Themes**: *Ink* (dark: sidebar, list, page), *Paper* (aged paper with notebook tabs and a book layout) and *Parchment* (the Paper layout as a torn, burnt-edged book); the layout changes with the theme
 - **🔤 Fonts**: Geist, Newsreader, Literata or JetBrains Mono for the whole app, or a soft handwriting font (Patrick Hand, Kalam, Caveat) for your entries; theme and font are remembered per device
 - **🗓️ Backdating**: Set an entry's date when writing about an earlier day
 - **📤 Markdown Export**: Download the whole journal as a single Markdown file (also a simple backup)
