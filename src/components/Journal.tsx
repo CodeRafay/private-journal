@@ -23,6 +23,7 @@ interface Category extends CategorySettings {
 const NEW_CATEGORY: CategorySettings = {
   name: '',
   icon: null,
+  description: null,
   titleStyle: 'CUSTOM_TITLE',
   showDate: true,
   allowEdit: true,
@@ -270,7 +271,8 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
     }
   };
 
-  const heading = selectedCategoryId ? categories.find((c) => c.id === selectedCategoryId)?.name ?? 'Entries' : 'All entries';
+  const selectedCategory = selectedCategoryId ? categories.find((c) => c.id === selectedCategoryId) : undefined;
+  const heading = selectedCategoryId ? selectedCategory?.name ?? 'Entries' : 'All entries';
   const button = 'px-3 py-2 rounded-lg text-sm transition-colors';
 
   // desktop: the Ink column, which can collapse to a rail; otherwise the phone drawer (always full width).
@@ -374,6 +376,7 @@ export default function Journal({ isAdmin }: { isAdmin: boolean }) {
                 </button>
               )}
             </div>
+            {selectedCategory?.description && <p className="text-xs text-muted">{selectedCategory.description}</p>}
             <SearchBar onSearch={(q) => changeQuery(selectedCategoryId, q)} placeholder="Search entries..." />
           </div>
           <div aria-busy={refreshing} className={`flex-1 overflow-y-auto transition-opacity ${refreshing ? 'opacity-50' : ''}`}>

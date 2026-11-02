@@ -6,6 +6,7 @@ export type TitleStyle = (typeof TITLE_STYLES)[number];
 export type CategoryInput = {
   name: string;
   icon?: string | null;
+  description?: string | null;
   titleStyle?: TitleStyle;
   showDate?: boolean;
   allowEdit?: boolean;
@@ -16,6 +17,7 @@ export type CategoryInput = {
 type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };
 
 const MAX_ICON_LENGTH = 16; // a few emoji, incl. multi-codepoint ones
+const MAX_DESCRIPTION_LENGTH = 280;
 
 export type EntryInput = {
   title?: string;
@@ -80,6 +82,12 @@ export function parseCategoryInput(body: unknown): Result<CategoryInput> {
     const icon = typeof b.icon === 'string' ? b.icon.trim() : '';
     if (icon.length > MAX_ICON_LENGTH) return { error: 'Icon is too long' };
     data.icon = icon || null;
+  }
+  if (b.description !== undefined) {
+    if (b.description !== null && typeof b.description !== 'string') return { error: 'Invalid description' };
+    const description = typeof b.description === 'string' ? b.description.trim() : '';
+    if (description.length > MAX_DESCRIPTION_LENGTH) return { error: 'Description is too long' };
+    data.description = description || null;
   }
   if (b.titleStyle !== undefined) {
     if (!TITLE_STYLES.includes(b.titleStyle as TitleStyle)) return { error: 'Invalid title style' };

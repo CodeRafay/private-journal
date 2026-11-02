@@ -18,6 +18,7 @@ model Category {
   id          String     @id @default(uuid())
   name        String     @unique
   icon        String?
+  description String?
   titleStyle  TitleStyle @default(CUSTOM_TITLE)
   showDate    Boolean    @default(true)
   allowEdit   Boolean    @default(true)

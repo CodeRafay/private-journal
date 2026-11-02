@@ -7,6 +7,7 @@ export type TitleStyle = 'CUSTOM_TITLE' | 'AUTO_NUMBER' | 'CUSTOM_AND_AUTO';
 export interface CategorySettings {
   name: string;
   icon: string | null;
+  description: string | null;
   titleStyle: TitleStyle;
   showDate: boolean;
   allowEdit: boolean;
@@ -93,6 +94,24 @@ export default function CategoryForm({ initialData, isNew = false, onSubmit, onC
               autoFocus={isNew}
               required
             />
+          </div>
+
+          <div>
+            <label htmlFor="category-description" className="block text-sm font-medium text-ink-soft mb-1">
+              Description
+            </label>
+            <textarea
+              id="category-description"
+              value={data.description ?? ''}
+              onChange={(e) => set('description', e.target.value)}
+              rows={2}
+              maxLength={280}
+              aria-describedby="category-description-hint"
+              className={`${inputClass} resize-none`}
+            />
+            <p id="category-description-hint" className="mt-1 text-xs text-muted">
+              Optional. Shown under the category name.
+            </p>
           </div>
 
           <div>
