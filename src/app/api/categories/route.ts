@@ -20,8 +20,8 @@ export async function GET(request: Request) {
       },
     });
 
-    // Viewers see every category name, but a description can say more, so only shared ones keep it.
-    return NextResponse.json(categories.map((c) => (role === 'admin' || c.shared ? c : { ...c, description: null })));
+    // Viewers see every category name, but a description can say more, so only categories they can read entries in keep it.
+    return NextResponse.json(categories.map((c) => (role === 'admin' || c._count.entries > 0 ? c : { ...c, description: null })));
   } catch (error) {
     console.error('Categories GET Error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
